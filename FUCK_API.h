@@ -2851,16 +2851,19 @@ namespace FUCK
 		return GetInterface() ? GetInterface()->ComboWithFilter(label, current_item, ptrs.data(), static_cast<int>(ptrs.size()), popup_max_height_in_items) : false;
 	}
 
+	/// @overload Edits a std::string. str is updated on every edit, whatever the flags; the return value is ImGui's for those
+	/// flags, e.g. true only on Enter with ImGuiInputTextFlags_EnterReturnsTrue.
 	inline bool InputText(const char* label, std::string* str, int flags = 0)
 	{
 		if (!str)
 			return false;
 		char buf[2048];
 		strncpy_s(buf, sizeof(buf), str->c_str(), _TRUNCATE);
-		const bool changed = InputText(label, buf, sizeof(buf), flags);
-		if (changed)
+		const std::string before(buf);
+		const bool        result = InputText(label, buf, sizeof(buf), flags);
+		if (before != buf)
 			*str = buf;
-		return changed;
+		return result;
 	}
 
 	template <typename T>
@@ -2936,6 +2939,7 @@ namespace FUCK
 		return GetInterface() ? GetInterface()->InputTextMultiline(label, buf, buf_size, size, flags) : false;
 	}
 
+	/// @overload Edits a std::string. str is updated on every edit, whatever the flags; the return value is ImGui's for those flags.
 	inline bool InputTextMultiline(const char* label, std::string* str, const ImVec2& size = ImVec2(0, 0), int flags = 0)
 	{
 		if (!str || !GetInterface())
@@ -2943,10 +2947,11 @@ namespace FUCK
 
 		char buf[4096];
 		strncpy_s(buf, sizeof(buf), str->c_str(), _TRUNCATE);
-		const bool changed = InputTextMultiline(label, buf, sizeof(buf), size, flags);
-		if (changed)
+		const std::string before(buf);
+		const bool        result = InputTextMultiline(label, buf, sizeof(buf), size, flags);
+		if (before != buf)
 			*str = buf;
-		return changed;
+		return result;
 	}
 
 	// --------------------------------------------------
@@ -3700,7 +3705,7 @@ namespace FUCK
 		return i ? i->FilterBox(label, hint, buf, bufSize, flags) : false;
 	}
 
-	/// @overload Uses the framework's translated "Filter..." placeholder and the same Ctrl+F shortcut.
+	/// @overload Uses the framework's translated "Filter..." placeholder and the same Ctrl+F shortcut. str is updated on every edit.
 	inline bool FilterBox(const char* label, std::string* str, int flags = 0)
 	{
 		if (!str)
@@ -3708,8 +3713,9 @@ namespace FUCK
 
 		char buf[2048];
 		strncpy_s(buf, sizeof(buf), str->c_str(), _TRUNCATE);
-		const bool submitted = FilterBox(label, nullptr, buf, sizeof(buf), flags);
-		if (*str != buf)
+		const std::string before(buf);
+		const bool        submitted = FilterBox(label, nullptr, buf, sizeof(buf), flags);
+		if (before != buf)
 			*str = buf;
 		return submitted;
 	}
