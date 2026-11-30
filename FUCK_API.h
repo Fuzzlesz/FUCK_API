@@ -447,6 +447,7 @@ namespace FUCK
 	struct CameraMoveEx;
 	struct CameraOffsets;
 	struct CameraPose;
+	struct CameraStartView;
 	class ICameraClient;
 
 	// --- Extension Interfaces ---
@@ -962,6 +963,8 @@ struct FUCK_Interface
 	bool (*ReadMeshMaterial)(void*, void*, FUCK::MeshDraw*);
 
 	bool (*FilterBox)(const char*, const char*, char*, size_t, int);
+
+	bool (*SetCameraStartView)(FUCK::ICameraClient*, const FUCK::CameraStartView*);
 };
 #pragma pack(pop)
 

@@ -234,6 +234,18 @@ namespace FUCK
 		// Offset bases: the FOV the session opens at, in degrees, which ResetCamera() goes back to. A remembered FOV wins over it. 0 for the game's.
 		// With startFramed, it's applied together with the framing, once the body can be measured, so it never narrows the view before the camera's framed
 		float startFov = 0.0f;
+
+		// Offset bases: radians the base camera looks down on the subject, up with less than 0, the framing still fitting them from there.
+		// It's part of the base, so ResetCamera() keeps it
+		float startTilt = 0.0f;
+	};
+
+	/// @brief What SetCameraStartView() changes, as in CameraSessionOptions.
+	struct CameraStartView
+	{
+		std::uint32_t size = sizeof(CameraStartView);  // Lets later versions add options, leave as is
+		float         fov  = 0.0f;                     // degrees, 0 for the game's
+		float         tilt = 0.0f;                     // radians, down
 	};
 
 	enum class CameraSettingsFlags : int
@@ -432,6 +444,15 @@ namespace FUCK
 	{
 		auto i = GetInterface();
 		return i ? i->SetCameraOffsets(client, &offsets) : false;
+	}
+
+	/// @brief Offset bases: changes the session's startFov and startTilt as it runs, for a client's own settings. A framed camera lands on
+	/// them at once, framed afresh at the new FOV and tilt, so a slider dragged shows the result as it goes. ResetCamera() and a new framed
+	/// part go back to them from then on.
+	inline bool SetCameraStartView(ICameraClient* client, const CameraStartView& view)
+	{
+		auto i = GetInterface();
+		return i ? i->SetCameraStartView(client, &view) : false;
 	}
 
 	/// @brief Where the camera is now, including any moves still easing in, or a pose set and still to land.
