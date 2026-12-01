@@ -1,7 +1,7 @@
 #pragma once
 #include <imgui.h>
 
-#define FUCK_API_VERSION 9
+#define FUCK_API_VERSION 10
 
 // Optional extras:
 //   FUCK_ColorPalette.h - Recent/fixed colour swatch grid (v6+)
@@ -964,7 +964,12 @@ struct FUCK_Interface
 
 	bool (*FilterBox)(const char*, const char*, char*, size_t, int);
 
+	// Version 10
 	bool (*SetCameraStartView)(FUCK::ICameraClient*, const FUCK::CameraStartView*);
+
+	bool (*IsFavourite)(const char*, const char*, const char*);
+	void (*SetFavourite)(const char*, const char*, const char*, bool);
+	void (*ForEachFavourite)(const char*, const char*, void (*callback)(const char* name, void* userdata), void*);
 };
 #pragma pack(pop)
 
@@ -3721,6 +3726,38 @@ namespace FUCK
 		if (before != buf)
 			*str = buf;
 		return submitted;
+	}
+
+	// --------------------------------------------------
+	// Version 10
+	// --------------------------------------------------
+
+	/// @brief Favourites FUCK keeps for your plugin, in named lists, for rows or cards you draw yourself with FavouriteSelectable() or
+	/// Card(). Saved with your filtered combos' favourites, in Data\FUCKs\<plugin>\favourites.json, each combo's under its label.
+	/// @param list Your list's name, e.g. "Presets". Not one of your combos' labels, unless it's meant to share that combo's favourites.
+	/// @param name Matched exactly, so lowercase it yourself if case shouldn't matter.
+	inline bool IsFavourite(const char* list, const char* name)
+	{
+		auto i = GetInterface();
+		return i && list && name ? i->IsFavourite(g_pluginName, list, name) : false;
+	}
+
+	/// @brief Adds a name to one of your favourites lists, or takes it off, saved at once.
+	inline void SetFavourite(const char* list, const char* name, bool favourite)
+	{
+		if (auto i = GetInterface(); i && list && name)
+			i->SetFavourite(g_pluginName, list, name, favourite);
+	}
+
+	/// @brief Every name in one of your favourites lists, in no particular order.
+	/// @param fn Called as fn(const char* name). Don't change the list from it.
+	template <class F>
+	void ForEachFavourite(const char* list, F&& fn)
+	{
+		auto i = GetInterface();
+		if (!i || !list)
+			return;
+		i->ForEachFavourite(g_pluginName, list, [](const char* name, void* userdata) { (*static_cast<std::remove_reference_t<F>*>(userdata))(name); }, &fn);
 	}
 }
 
