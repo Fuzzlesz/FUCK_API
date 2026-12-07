@@ -248,6 +248,26 @@ namespace FUCK
 		float         tilt = 0.0f;                     // radians, down
 	};
 
+	/// @brief One bone of a CameraSubjectPose: the node's name, and the local rotation it's held at, relative to its parent, as the
+	/// skeleton's own animation would set it. A bone the subject doesn't have is skipped.
+	struct CameraBonePose
+	{
+		const char*   node = nullptr;  // e.g. "NPC R Hand [RHnd]"
+		RE::NiMatrix3 rotate;
+	};
+
+	/// @brief Bones of the subject held over whatever they're playing, e.g. a hand raised while the rest idles. Only rotations are set,
+	/// so the skeleton keeps its own lengths and scale, and bones left out carry on animating.
+	struct CameraSubjectPose
+	{
+		std::uint32_t         size      = sizeof(CameraSubjectPose);  // Lets later versions add options, leave as is
+		std::uint32_t         boneSize  = sizeof(CameraBonePose);     // Lets later versions add to each bone, leave as is
+		const CameraBonePose* bones     = nullptr;                    // Copied, so it needn't outlive the call
+		std::uint32_t         count     = 0;
+		float                 weight    = 1.0f;   // How far over the animation, 0 to 1
+		float                 blendTime = 0.25f;  // Seconds to ease in, and back out when cleared
+	};
+
 	enum class CameraSettingsFlags : int
 	{
 		kNone            = 0,
@@ -415,8 +435,9 @@ namespace FUCK
 			i->SetCameraUpperBody(client, upperBody);
 	}
 
-	/// @brief Holds body or part framing, and the base camera's turn, while the subject changes, e.g. while its model is rebuilt in stages.
-	/// An ease under way finishes. When let go, it reframes in one move.
+	/// @brief Holds body or part framing, and the base camera's turn, while the subject changes, e.g. while its model is rebuilt in stages,
+	/// or a pose eases on. An ease under way finishes. Framing changes made meanwhile (area, upper body, part) wait, and when let go
+	/// it reframes for all of them in one move.
 	inline void SetCameraFramingHeld(ICameraClient* client, bool held)
 	{
 		if (auto i = GetInterface())
@@ -453,6 +474,15 @@ namespace FUCK
 	{
 		auto i = GetInterface();
 		return i ? i->SetCameraStartView(client, &view) : false;
+	}
+
+	/// @brief Offset bases: holds bones of the subject in a pose over their animation, easing in over blendTime. A new pose replaces the
+	/// last, and nullptr eases it out. Dropped when the session pauses or ends, or the subject changes.
+	/// @return false until the session is running, or if it isn't an offset base, so try again next frame.
+	inline bool SetCameraSubjectPose(ICameraClient* client, const CameraSubjectPose* pose)
+	{
+		auto i = GetInterface();
+		return i ? i->SetCameraSubjectPose(client, pose) : false;
 	}
 
 	/// @brief Where the camera is now, including any moves still easing in, or a pose set and still to land.

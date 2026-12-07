@@ -1,7 +1,7 @@
 #pragma once
 #include <imgui.h>
 
-#define FUCK_API_VERSION 10
+#define FUCK_API_VERSION 11
 
 // Optional extras:
 //   FUCK_ColorPalette.h - Recent/fixed colour swatch grid (v6+)
@@ -448,6 +448,7 @@ namespace FUCK
 	struct CameraOffsets;
 	struct CameraPose;
 	struct CameraStartView;
+	struct CameraSubjectPose;
 	class ICameraClient;
 
 	// --- Extension Interfaces ---
@@ -970,6 +971,9 @@ struct FUCK_Interface
 	bool (*IsFavourite)(const char*, const char*, const char*);
 	void (*SetFavourite)(const char*, const char*, const char*, bool);
 	void (*ForEachFavourite)(const char*, const char*, void (*callback)(const char* name, void* userdata), void*);
+
+	// Version 11
+	bool (*SetCameraSubjectPose)(FUCK::ICameraClient*, const FUCK::CameraSubjectPose*);
 };
 #pragma pack(pop)
 
