@@ -3491,7 +3491,7 @@ namespace FUCK
 	// Version 8
 	// --------------------------------------------------
 
-	/// @brief Keeps the item menus' 3D preview empty and their item cards hidden, e.g. while the item's shown on the player instead. Hiding
+	/// @brief Keeps the item and magic menus' 3D preview empty and their item cards hidden, e.g. while the item's shown on the player instead. Hiding
 	/// clears what's shown now, and once let go both come back with the next item loaded.
 	/// @param withCard false to leave the cards. Covers SkyUI's card or the game's, and moreHUD's.
 	/// @note Hidden while any plugin asks, so letting go only lets go of this plugin's ask. Let go once done.
