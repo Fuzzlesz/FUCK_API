@@ -314,11 +314,10 @@ namespace FUCK
 	/// @brief The menus SetItemDisplayHidden() hides the 3D preview or the item cards in.
 	enum class ItemMenus : int
 	{
-		kNone     = 0,
-		kItems    = 1 << 0,  // the inventory, barter, container, and gift menus
-		kMagic    = 1 << 1,
-		kCrafting = 1 << 2,  // every crafting bench
-		kAll      = kItems | kMagic | kCrafting
+		kNone  = 0,
+		kItems = 1 << 0,  // the inventory, barter, container, and gift menus
+		kMagic = 1 << 1,
+		kAll   = kItems | kMagic
 	};
 
 // --- Bitwise Operator Macro ---
@@ -3790,9 +3789,8 @@ namespace FUCK
 	// Version 11
 	// --------------------------------------------------
 
-	/// @brief SetItemDisplayHidden() by menu, e.g. to hide the cards only at crafting benches.
+	/// @brief SetItemDisplayHidden() by menu, e.g. to hide the cards only in the magic menu.
 	/// @note Replaces what this plugin last asked for with this or SetItemPreviewHidden(), so pass every menu to hide each time.
-	/// The bool versions cover only the item and magic menus.
 	inline void SetItemDisplayHidden(ItemMenus preview, ItemMenus card)
 	{
 		if (auto i = GetInterface())
