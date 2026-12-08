@@ -311,6 +311,16 @@ namespace FUCK
 		kTextInput = 1 << 4   // a FUCK text field is being typed in
 	};
 
+	/// @brief The menus SetItemDisplayHidden() hides the 3D preview or the item cards in.
+	enum class ItemMenus : int
+	{
+		kNone     = 0,
+		kItems    = 1 << 0,  // the inventory, barter, container, and gift menus
+		kMagic    = 1 << 1,
+		kCrafting = 1 << 2,  // every crafting bench
+		kAll      = kItems | kMagic | kCrafting
+	};
+
 // --- Bitwise Operator Macro ---
 #define FUCK_DEFINE_ENUM_BITWISE_OPERATORS(Type)                                                                    \
 	inline Type  operator|(Type a, Type b) { return static_cast<Type>(static_cast<int>(a) | static_cast<int>(b)); } \
@@ -335,6 +345,7 @@ namespace FUCK
 	FUCK_DEFINE_ENUM_BITWISE_OPERATORS(HotkeyFlags)
 	FUCK_DEFINE_ENUM_BITWISE_OPERATORS(ColorEditFlags)
 	FUCK_DEFINE_ENUM_BITWISE_OPERATORS(InputCaptureState)
+	FUCK_DEFINE_ENUM_BITWISE_OPERATORS(ItemMenus)
 
 #undef FUCK_DEFINE_ENUM_BITWISE_OPERATORS
 
@@ -977,6 +988,7 @@ struct FUCK_Interface
 
 	bool (*TreeNodeWithTrailing)(const char*, float, int);
 	bool (*SmallButton)(const char*);
+	void (*SetItemDisplayHiddenIn)(const char*, int, int);
 };
 #pragma pack(pop)
 
@@ -3785,6 +3797,15 @@ namespace FUCK
 	{
 		auto i = GetInterface();
 		return i ? i->SmallButton(label) : false;
+	}
+
+	/// @brief SetItemDisplayHidden() by menu, e.g. to hide the cards only at crafting benches.
+	/// @note Replaces what this plugin last asked for with this or SetItemPreviewHidden(), so pass every menu to hide each time.
+	/// The bool versions cover only the item and magic menus.
+	inline void SetItemDisplayHidden(ItemMenus preview, ItemMenus card)
+	{
+		if (auto i = GetInterface())
+			i->SetItemDisplayHiddenIn(FUCK::g_pluginName, static_cast<int>(preview), static_cast<int>(card));
 	}
 }
 
