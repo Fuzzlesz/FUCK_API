@@ -974,6 +974,9 @@ struct FUCK_Interface
 
 	// Version 11
 	bool (*SetCameraSubjectPose)(FUCK::ICameraClient*, const FUCK::CameraSubjectPose*);
+
+	bool (*TreeNodeWithTrailing)(const char*, float, int);
+	bool (*SmallButton)(const char*);
 };
 #pragma pack(pop)
 
@@ -3762,6 +3765,26 @@ namespace FUCK
 		if (!i || !list)
 			return;
 		i->ForEachFavourite(g_pluginName, list, [](const char* name, void* userdata) { (*static_cast<std::remove_reference_t<F>*>(userdata))(name); }, &fn);
+	}
+
+	// --------------------------------------------------
+	// Version 11
+	// --------------------------------------------------
+
+	/// @brief TreeNode() that keeps room at the right end of its row for your own item, e.g. a SmallButton() to reset what's under it.
+	/// Call SameLine() and draw the item straight after, before anything under the node.
+	/// @param trailingWidth Your item's width, e.g. GetItemRectSize().x from the frame before. Item spacing is added before it.
+	inline bool TreeNodeWithTrailing(const char* label, float trailingWidth, int flags = 0)
+	{
+		auto i = GetInterface();
+		return i ? i->TreeNodeWithTrailing(label, trailingWidth, flags) : false;
+	}
+
+	/// @brief Button() as tall as a tree node's row, to sit on one, e.g. after TreeNodeWithTrailing(). An icon alone makes it square.
+	inline bool SmallButton(const char* label)
+	{
+		auto i = GetInterface();
+		return i ? i->SmallButton(label) : false;
 	}
 }
 
