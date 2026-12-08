@@ -223,7 +223,7 @@ namespace FUCK
 		CameraSessionFlags flags = CameraSessionFlags::kNone;
 
 		// Offset bases: begin with the subject's whole body framed into this area at once, rather than swooping in.
-		// With kRememberCamera, a remembered camera is used instead of this framing
+		// With kRememberCamera, a remembered camera that was framed is framed into this area, its moves kept on top
 		bool             startFramed   = false;
 		CameraScreenRect framingRect;
 		float            framingMargin = 0.0f;  // 0 for FUCK's default room around the body. See SetCameraBodyFraming()
@@ -231,7 +231,7 @@ namespace FUCK
 		// Framed alongside the subject, so both fit the framing area side by side. Never orbited or turned. nullptr for none
 		RE::Actor* alsoFramed = nullptr;
 
-		// Offset bases: the FOV the session opens at, in degrees, which ResetCamera() goes back to. A remembered FOV wins over it. 0 for the game's.
+		// Offset bases: the FOV the session opens at, in degrees, which ResetCamera() goes back to. A remembered camera opens at it too, changed as that session changed its FOV. 0 for the game's.
 		// With startFramed, it's applied together with the framing, once the body can be measured, so it never narrows the view before the camera's framed
 		float startFov = 0.0f;
 
@@ -266,6 +266,19 @@ namespace FUCK
 		std::uint32_t         count     = 0;
 		float                 weight    = 1.0f;   // How far over the animation, 0 to 1
 		float                 blendTime = 0.25f;  // Seconds to ease in, and back out when cleared
+	};
+
+	/// @brief A session's view, from GetCameraView(), to go back to with SetCameraView(), e.g. after a view of the client's own for a while.
+	struct CameraView
+	{
+		std::uint32_t    size = sizeof(CameraView);  // Lets later versions add to it, leave as is
+		CameraOffsets    offsets;                    // fov unused, see fovChange
+		float            fovChange = 0.0f;           // degrees from the session's starting FOV
+		bool             framed    = false;          // the subject's body framed, into framingRect
+		CameraScreenRect framingRect;
+		float            framingMargin = 0.0f;
+		bool             hasFacing     = false;  // the subject's facing, in radians from facing the base camera. false leaves it as it is
+		float            facing        = 0.0f;
 	};
 
 	enum class CameraSettingsFlags : int
@@ -483,6 +496,44 @@ namespace FUCK
 	{
 		auto i = GetInterface();
 		return i ? i->SetCameraSubjectPose(client, pose) : false;
+	}
+
+	/// @brief Offset bases: the view as it's heading, moves still easing in included, and how the subject faces, e.g. to go back to it
+	/// with SetCameraView() after a view of the client's own.
+	/// @return false until the session is running, or if it isn't an offset base.
+	inline bool GetCameraView(ICameraClient* client, CameraView& view)
+	{
+		auto i = GetInterface();
+		return i ? i->GetCameraView(client, &view) : false;
+	}
+
+	/// @brief Offset bases: goes back to a view from GetCameraView(), the subject turned back to its facing too, if it has one.
+	/// @param eased Eases there, as the camera's moves do, or lands at once, e.g. just before EndCameraSession(), so a kRememberCamera
+	/// session keeps this view.
+	/// @return false until the session is running, or if it isn't an offset base.
+	inline bool SetCameraView(ICameraClient* client, const CameraView& view, bool eased = true)
+	{
+		auto i = GetInterface();
+		return i ? i->SetCameraView(client, &view, eased) : false;
+	}
+
+	/// @brief Offset bases: turns the subject to face a way, in radians from facing the base camera, 0 facing it as kFaceCamera turns
+	/// them, e.g. as the offsets are cleared, so they face where the camera's going rather than where it is.
+	/// @param eased Turns them over a moment, or at once with kInstantMoves, let go if anything else turns them meanwhile.
+	/// @return false until the session is running, or if it isn't an offset base.
+	inline bool SetCameraSubjectYaw(ICameraClient* client, float yaw, bool eased = true)
+	{
+		auto i = GetInterface();
+		return i ? i->SetCameraSubjectYaw(client, yaw, eased) : false;
+	}
+
+	/// @brief Forgets the camera kRememberCamera kept, so the next session opens on its starting framing, e.g. for a reset button. A
+	/// session open in the context still keeps its own camera as it ends.
+	/// @param context The sessions' context, nullptr for this plugin's name.
+	inline void ForgetRememberedCamera(const char* context = nullptr)
+	{
+		if (auto i = GetInterface())
+			i->ForgetRememberedCamera(context ? context : g_pluginName);
 	}
 
 	/// @brief Where the camera is now, including any moves still easing in, or a pose set and still to land.

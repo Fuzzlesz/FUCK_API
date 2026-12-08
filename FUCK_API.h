@@ -460,6 +460,7 @@ namespace FUCK
 	struct CameraPose;
 	struct CameraStartView;
 	struct CameraSubjectPose;
+	struct CameraView;
 	class ICameraClient;
 
 	// --- Extension Interfaces ---
@@ -985,11 +986,15 @@ struct FUCK_Interface
 
 	// Version 11
 	bool (*SetCameraSubjectPose)(FUCK::ICameraClient*, const FUCK::CameraSubjectPose*);
+	bool (*GetCameraView)(FUCK::ICameraClient*, FUCK::CameraView*);
+	bool (*SetCameraView)(FUCK::ICameraClient*, const FUCK::CameraView*, bool);
+	bool (*SetCameraSubjectYaw)(FUCK::ICameraClient*, float, bool);
+	void (*ForgetRememberedCamera)(const char*);
+
+	void (*SetItemDisplayHiddenIn)(const char*, int, int);
 
 	bool (*TreeNodeWithTrailing)(const char*, float, int);
 	bool (*SmallButton)(const char*);
-	void (*SetItemDisplayHiddenIn)(const char*, int, int);
-
 	bool (*CheckboxGrid)(const char*, const char*, const char* const*, int, const char* const*, int, bool*, const char* const*);
 };
 #pragma pack(pop)
@@ -3785,6 +3790,15 @@ namespace FUCK
 	// Version 11
 	// --------------------------------------------------
 
+	/// @brief SetItemDisplayHidden() by menu, e.g. to hide the cards only at crafting benches.
+	/// @note Replaces what this plugin last asked for with this or SetItemPreviewHidden(), so pass every menu to hide each time.
+	/// The bool versions cover only the item and magic menus.
+	inline void SetItemDisplayHidden(ItemMenus preview, ItemMenus card)
+	{
+		if (auto i = GetInterface())
+			i->SetItemDisplayHiddenIn(FUCK::g_pluginName, static_cast<int>(preview), static_cast<int>(card));
+	}
+
 	/// @brief TreeNode() that keeps room at the right end of its row for your own item, e.g. a SmallButton() to reset what's under it.
 	/// Call SameLine() and draw the item straight after, before anything under the node.
 	/// @param trailingWidth Your item's width, e.g. GetItemRectSize().x from the frame before. Item spacing is added before it.
@@ -3799,15 +3813,6 @@ namespace FUCK
 	{
 		auto i = GetInterface();
 		return i ? i->SmallButton(label) : false;
-	}
-
-	/// @brief SetItemDisplayHidden() by menu, e.g. to hide the cards only at crafting benches.
-	/// @note Replaces what this plugin last asked for with this or SetItemPreviewHidden(), so pass every menu to hide each time.
-	/// The bool versions cover only the item and magic menus.
-	inline void SetItemDisplayHidden(ItemMenus preview, ItemMenus card)
-	{
-		if (auto i = GetInterface())
-			i->SetItemDisplayHiddenIn(FUCK::g_pluginName, static_cast<int>(preview), static_cast<int>(card));
 	}
 
 	/// @brief Rows of checkboxes indented under a header naming their columns, e.g. a setting for each of several menus. The last column
