@@ -989,6 +989,8 @@ struct FUCK_Interface
 	bool (*TreeNodeWithTrailing)(const char*, float, int);
 	bool (*SmallButton)(const char*);
 	void (*SetItemDisplayHiddenIn)(const char*, int, int);
+
+	bool (*CheckboxGrid)(const char*, const char*, const char* const*, int, const char* const*, int, bool*, const char* const*);
 };
 #pragma pack(pop)
 
@@ -3806,6 +3808,19 @@ namespace FUCK
 	{
 		if (auto i = GetInterface())
 			i->SetItemDisplayHiddenIn(FUCK::g_pluginName, static_cast<int>(preview), static_cast<int>(card));
+	}
+
+	/// @brief Rows of checkboxes indented under a header naming their columns, e.g. a setting for each of several menus. The last column
+	/// lines up with Checkbox()'s boxes above and below, the rest stepping left of it, and each row's label is drawn as Checkbox()'s is.
+	/// @param title The header's text over the rows' labels, or nullptr.
+	/// @param values rows.size() by columns.size(), row by row.
+	/// @param tooltips One for each column, shown over its boxes, or nullptr.
+	/// @return true if any box was toggled.
+	inline bool CheckboxGrid(const char* id, const char* title, std::span<const char* const> columns, std::span<const char* const> rows, bool* values,
+		const char* const* tooltips = nullptr)
+	{
+		auto i = GetInterface();
+		return i ? i->CheckboxGrid(id, title, columns.data(), static_cast<int>(columns.size()), rows.data(), static_cast<int>(rows.size()), values, tooltips) : false;
 	}
 }
 
