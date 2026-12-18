@@ -180,7 +180,8 @@ namespace FUCK
 		kFadeInQuick         = 1 << 24,  // As kFadeIn, over about an eighth of a second
 		kWASDNavigation      = 1 << 25,  // Unmodified WASD navigates like the arrow keys while this window has focus
 		kEActivate           = 1 << 26,  // Unmodified E activates the focused item like Enter
-		kNoFocusOnAppearing  = 1 << 27   // Keep the existing navigation focus when this window appears
+		kNoFocusOnAppearing  = 1 << 27,  // Keep the existing navigation focus when this window appears
+		kPassKeyboardToGame  = 1 << 28   // Without kPassInputToGame: holds the mouse and gamepad, but the keyboard still goes to the game, except while text is typed
 	};
 
 	enum class TableFlags
