@@ -1,7 +1,7 @@
 #pragma once
 #include <imgui.h>
 
-#define FUCK_API_VERSION 11
+#define FUCK_API_VERSION 12
 
 // Optional extras:
 //   FUCK_ColorPalette.h - Recent/fixed colour swatch grid (v6+)
@@ -996,6 +996,9 @@ struct FUCK_Interface
 	bool (*TreeNodeWithTrailing)(const char*, float, int);
 	bool (*SmallButton)(const char*);
 	bool (*CheckboxGrid)(const char*, const char*, const char* const*, int, const char* const*, int, bool*, const char* const*);
+
+	// Version 12
+	bool (*OpenTool)(const char* pluginName, const char* toolName);
 };
 #pragma pack(pop)
 
@@ -3826,6 +3829,23 @@ namespace FUCK
 		auto i = GetInterface();
 		return i ? i->CheckboxGrid(id, title, columns.data(), static_cast<int>(columns.size()), rows.data(), static_cast<int>(rows.size()), values, tooltips) : false;
 	}
+
+	// --------------------------------------------------
+	// Version 12
+	// --------------------------------------------------
+
+	/// @brief Opens the menu on one tool, e.g. from a button in your own menu. If the menu's already open, it changes to the tool.
+	/// @param pluginName The tool's PluginName(), so another plugin's tool can be opened too.
+	/// @param toolName The tool's Name(), not what the user has renamed it to.
+	/// @return false, leaving the menu as it was, if there's no such tool or its ShowInSidebar() is false. One the user has hidden still opens.
+	inline bool OpenTool(const char* pluginName, const char* toolName)
+	{
+		auto i = GetInterface();
+		return i ? i->OpenTool(pluginName, toolName) : false;
+	}
+
+	/// @brief Opens the menu on one of this plugin's own tools.
+	inline bool OpenTool(const char* toolName) { return OpenTool(FUCK::g_pluginName, toolName); }
 }
 
 // ==================================================
