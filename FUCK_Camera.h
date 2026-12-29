@@ -527,6 +527,16 @@ namespace FUCK
 		return i ? i->SetCameraSubjectYaw(client, yaw, eased) : false;
 	}
 
+	/// @brief Offset bases: eases from the view last on screen, whoever's it was, to wherever this session has the camera, its FOV included.
+	/// Call it as the camera underneath jumps, e.g. a menu re-aiming its own, or once this session resumes after another's.
+	/// @param seconds How long it takes. The session's own moves and framing carry on meanwhile.
+	/// @return false until the session is running, with kInstantMoves, or if nothing's been on screen in the last half a second.
+	inline bool EaseCamera(ICameraClient* client, float seconds = 0.4f)
+	{
+		auto i = GetInterface();
+		return i ? i->EaseCamera(client, seconds) : false;
+	}
+
 	/// @brief Forgets the camera kRememberCamera kept, so the next session opens on its starting framing, e.g. for a reset button. A
 	/// session open in the context still keeps its own camera as it ends.
 	/// @param context The sessions' context, nullptr for this plugin's name.

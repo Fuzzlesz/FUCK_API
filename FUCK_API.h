@@ -999,6 +999,7 @@ struct FUCK_Interface
 
 	// Version 12
 	bool (*OpenTool)(const char* pluginName, const char* toolName);
+	bool (*EaseCamera)(FUCK::ICameraClient*, float);
 };
 #pragma pack(pop)
 
