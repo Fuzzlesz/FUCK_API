@@ -370,15 +370,28 @@ namespace FUCK
 	};
 
 	// --- Images ---
+	/// @brief How RequestImage() shows a mask, such as a warpaint's, that's grey rather than see-through: white, as opaque as it's bright.
+	enum class ImageMask : std::uint8_t
+	{
+		kNone,
+		kDetect,  // where it's grey and nothing in it is see-through, or everything is. Any other picture is left as it is
+		kTint     // always, for a face tint's, by its red as the game reads it, or its alpha where its red's all one value
+	};
+
 	/// @brief Options for RequestImage().
 	struct ImageRequest
 	{
 		std::uint32_t size       = sizeof(ImageRequest);  // Lets later versions add options, leave as is
-		const char*   path       = nullptr;               // The image file, as for LoadImage(). Copied
+		const char*   path       = nullptr;               // The image file, or a .dds, as for LoadImage(). A game texture is found loose or in a .bsa, e.g. "textures\\a.dds". Copied
 		float         scale      = 1.0f;                  // e.g. 0.25 for a thumbnail
 		const char*   cachePath  = nullptr;               // Optional. A copy saved here is loaded instead, and the scaled image is saved here when there's none. Copied
 		bool          background = true;                  // Loads on a background thread. false loads before returning
 		bool          urgent     = false;                 // Background only: goes ahead of other waiting loads, e.g. the image being viewed
+		std::uint8_t  unused[6]{};                        // Leave as is
+		std::uint32_t maxSize    = 0;                     // Shrunk to fit this many pixels each way, e.g. for textures of any size. 0 doesn't
+		bool          crop       = false;                 // Cut to a square around whatever isn't see-through
+		ImageMask     mask       = ImageMask::kNone;
+		ImVec4        backdrop{};                         // Drawn behind it. Zero alpha leaves it see-through
 	};
 
 	enum class ImageState
