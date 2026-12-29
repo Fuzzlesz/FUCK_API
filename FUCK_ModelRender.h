@@ -102,6 +102,11 @@ namespace FUCK
 		bool          envUntinted         = false;             // Reflect like glass (e.g. a cornea), not tinted like metal
 		bool          skinTint            = false;             // Skin (body, hands, feet): skinTintColour soft-lit over the diffuse, as the game's skin shader does
 		float         skinTintColour[3]{ 1.0f, 1.0f, 1.0f };   // RGB 0-1, the actor's skin tone, or a dye colour where a mod dyes by this material
+
+		// Version 12. Complex material needs none of these, as it's told from envMask
+		void*         surface             = nullptr;           // SRV. True PBR's roughness, metal, occlusion, and reflectance, else where skin shines (red)
+		float         roughnessScale      = 0.0f;              // Over 0, surface is True PBR's
+		float         specularLevel       = 0.04f;             // True PBR's reflectance
 	};
 
 	/// @brief Options for DrawMeshes().
@@ -121,6 +126,11 @@ namespace FUCK
 		float           exposure     = 1.0f;              // Brightness before highlights roll off
 		float           saturation   = 1.0f;              // 0 grey, 1 unchanged
 		float           contrast     = 1.0f;              // 1 unchanged
+
+		// Version 12
+		float           shadow       = 0.0f;              // How much of the key light its shadow takes away, up to 1. Needs the bounds
+		float           boundsMin[3]{};                   // Round every mesh, in vertex space
+		float           boundsMax[3]{};
 	};
 
 	/// @brief Queues a loaded model to be drawn with its own textures and saved as a .png.
