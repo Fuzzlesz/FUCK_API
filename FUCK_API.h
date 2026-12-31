@@ -382,6 +382,7 @@ namespace FUCK
 	/// @brief Options for RequestImage().
 	struct ImageRequest
 	{
+		// clang-format off
 		std::uint32_t size       = sizeof(ImageRequest);  // Lets later versions add options, leave as is
 		const char*   path       = nullptr;               // The image file, or a .dds, same as LoadImage(). Game textures can be loose or in a .bsa, e.g. "textures\\a.dds". Copied
 		float         scale      = 1.0f;                  // e.g. 0.25 for a thumbnail
@@ -393,6 +394,7 @@ namespace FUCK
 		bool          crop       = false;                 // Crops to a square around anything that isn't see-through
 		ImageMask     mask       = ImageMask::kNone;
 		ImVec4        backdrop{};                         // Drawn behind it. Zero alpha for none
+		// clang-format on
 	};
 
 	enum class ImageState
@@ -406,6 +408,7 @@ namespace FUCK
 	/// @brief A picture card for Card(), with its name underneath, e.g. for a gallery.
 	struct CardDesc
 	{
+		// clang-format off
 		std::uint32_t size      = sizeof(CardDesc);   // Lets later versions add options, leave as is
 		const char*   id        = nullptr;            // Unique among its siblings, like a label's ID
 		const char*   name      = nullptr;            // Optional. Shown under the picture, and cut off with "..." if it doesn't fit
@@ -420,6 +423,7 @@ namespace FUCK
 		bool          showStar  = false;              // A favourite star in the picture's top-left corner
 		bool          favourite = false;
 		float         tooltipPicture = 0.0f;          // Optional. Shows the picture this wide in the card's tooltip, e.g. 256 scaled. 0 for none
+		// clang-format on
 	};
 
 	/// @brief The result of drawing a Card().
@@ -437,6 +441,7 @@ namespace FUCK
 	/// @brief Options for CaptureFrame().
 	struct CaptureRequest
 	{
+		// clang-format off
 		std::uint32_t size     = sizeof(CaptureRequest);  // Lets later versions add options, leave as is
 		ImVec2        min{};                              // The area to save, in screen pixels like GetDisplaySize(). Empty for the whole screen
 		ImVec2        max{};
@@ -444,6 +449,7 @@ namespace FUCK
 		ImVec2        outSize{};                          // Scales to this. Zero keeps the area's size
 		void*         userdata = nullptr;
 		void (*callback)(const char* path, bool success, void* userdata) = nullptr;  // Optional. Called on a background thread once written
+		// clang-format on
 	};
 
 	/// @brief Theme colours that don't have an ImGuiCol, for GetThemeColor().
@@ -494,6 +500,7 @@ namespace FUCK
 		/// so don't change it between sessions.
 		virtual const char* Name() const = 0;
 
+		// clang-format off
 		/// @brief The sidebar group this tool sits in, or nullptr for the top level.
 		/// @note "::" nests groups, up to 4 deep, e.g. "Camera::Presets". Tools with the same group share it, in registration order.
 		/// The string must stay alive, so build it once if it's made at runtime.
@@ -514,6 +521,7 @@ namespace FUCK
 
 		/// @brief Whether the tool is listed in the sidebar. Call FUCK::RefreshTools() if it changes.
 		virtual bool        ShowInSidebar() const { return true; }
+		// clang-format on
 	};
 
 	/// @brief Implement this to add a floating, independent Window to the FUCK framework.
@@ -2064,6 +2072,7 @@ namespace FUCK
 			return image;
 		}
 
+		// clang-format off
 		/// @brief Whether there's an image, loaded or still loading. See GetState() for which.
 		[[nodiscard]] bool        IsLoaded() const { return _handle != nullptr; }
 		[[nodiscard]] ImageState  GetState() const
@@ -2073,6 +2082,7 @@ namespace FUCK
 		}
 		[[nodiscard]] bool        IsReady() const { return GetState() == ImageState::kReady; }
 		[[nodiscard]] ImTextureID GetID() const { return (ImTextureID)_handle; }
+		// clang-format on
 		operator ImTextureID() const { return (ImTextureID)_handle; }
 		operator void*() const { return _handle; }
 
@@ -2319,7 +2329,7 @@ namespace FUCK
 			struct Field
 			{
 				template <class M>
-				Field(const char* a_key, M T::*a_member) :
+				Field(const char* a_key, M T::* a_member) :
 					key(a_key),
 					load([a_member](const CSimpleIniA& ini, const char* sec, const char* key, T& values, const T& defaults) {
 						Read(ini, sec, key, values.*a_member, defaults.*a_member);

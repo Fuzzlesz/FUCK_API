@@ -10,6 +10,7 @@
 #define ICON_MAX_16_GI 0xf053
 #define ICON_MAX_GI    0xf053
 
+// clang-format off
 #define ICON_GI_POLICE_BADGE                          "\xee\x80\x80"  // U+e000
 #define ICON_GI_RIPOSTE                               "\xee\x80\x81"  // U+e001
 #define ICON_GI_CARD_10_CLUBS                         "\xee\x80\x82"  // U+e002
@@ -4190,3 +4191,4 @@
 #define ICON_GI_VIOLIN                                "\xef\x81\x91"  // U+f051
 #define ICON_GI_HEART_MINUS                           "\xef\x81\x92"  // U+f052
 #define ICON_GI_HEART_PLUS                            "\xef\x81\x93"  // U+f053
+// clang-format on

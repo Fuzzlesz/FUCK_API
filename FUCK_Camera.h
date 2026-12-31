@@ -70,14 +70,17 @@ namespace FUCK
 
 	enum class CameraBase
 	{
+		// clang-format off
 		kOffset,      // A camera the game holds still, e.g. a menu's. FUCK's moves are offsets on it
 		kFree,        // The game's free camera, entered when the session begins and left when it ends
 		kThirdPerson  // The player's third-person camera, held where it was when the session began, even while time runs.
 		              // SmoothCam is paused, and turning the subject changes their heading, so restore it after ending
+		// clang-format on
 	};
 
 	enum class CameraSessionFlags : int
 	{
+		// clang-format off
 		// Next bit: 24
 		kNone             = 0,
 
@@ -112,6 +115,7 @@ namespace FUCK
 		// Body framing
 		kFollowPose       = 1 << 11, // Offset bases: reframe the body when its height changes, e.g. sitting or standing up from a kneel
 		kFrameUpperBody   = 1 << 16  // Offset bases: body framing only fits the upper body, from the waist up
+		// clang-format on
 	};
 
 	inline CameraSessionFlags  operator|(CameraSessionFlags a, CameraSessionFlags b) { return static_cast<CameraSessionFlags>(static_cast<int>(a) | static_cast<int>(b)); }
@@ -220,11 +224,13 @@ namespace FUCK
 
 		CameraSessionFlags flags = CameraSessionFlags::kNone;
 
+		// clang-format off
 		// Offset bases: begin with the subject's whole body framed in this area, without the swoop.
 		// A camera remembered while framed uses this area too, and keeps its moves
 		bool             startFramed   = false;
 		CameraScreenRect framingRect;
 		float            framingMargin = 0.0f;  // 0 for FUCK's default room around the body. See SetCameraBodyFraming()
+		// clang-format on
 
 		// Framed side by side with the subject, but never orbited or turned. nullptr for none
 		RE::Actor* alsoFramed = nullptr;
@@ -671,8 +677,8 @@ namespace FUCK
 	inline bool IsLyingDown(RE::TESObjectREFR* actor)
 	{
 		constexpr float LYING_HEIGHT = 20.0f;
-		const auto      head   = actor ? actor->GetNodeByName("NPC Head [Head]") : nullptr;
-		const auto      pelvis = actor ? actor->GetNodeByName("NPC Pelvis [Pelv]") : nullptr;
+		const auto      head         = actor ? actor->GetNodeByName("NPC Head [Head]") : nullptr;
+		const auto      pelvis       = actor ? actor->GetNodeByName("NPC Pelvis [Pelv]") : nullptr;
 		return head && pelvis && head->world.translate.z - pelvis->world.translate.z < LYING_HEIGHT;
 	}
 

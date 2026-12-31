@@ -57,6 +57,7 @@ namespace FUCK
 	/// @brief A mesh for DrawMeshes(), in your own GPU buffers. ReadMeshMaterial() can fill in its look.
 	struct MeshDraw
 	{
+		// clang-format off
 		std::uint32_t size                = sizeof(MeshDraw);  // Must match on every mesh in a request
 		void*         vertexBuffer        = nullptr;           // ID3D11Buffer: position xyz, UV, normal xyz as floats (32 bytes)
 		bool          vertexColours       = false;             // Plus RGBA floats per vertex (48 bytes). Multiplies the colour. Hair tints by green
@@ -107,11 +108,13 @@ namespace FUCK
 		void*         surface             = nullptr;           // SRV. True PBR's roughness, metal, occlusion, and reflectance. Otherwise, where skin shines (red)
 		float         roughnessScale      = 0.0f;              // Over 0 means surface is True PBR's
 		float         specularLevel       = 0.04f;             // True PBR's reflectance
+		// clang-format on
 	};
 
 	/// @brief Options for DrawMeshes().
 	struct MeshDrawRequest
 	{
+		// clang-format off
 		std::uint32_t   size         = sizeof(MeshDrawRequest);
 		const MeshDraw* meshes       = nullptr;
 		std::uint32_t   meshCount    = 0;
@@ -131,6 +134,7 @@ namespace FUCK
 		float           shadow       = 0.0f;              // How much the shadow darkens the key light, up to 1. Needs the bounds
 		float           boundsMin[3]{};                   // Around every mesh, in vertex space
 		float           boundsMax[3]{};
+		// clang-format on
 	};
 
 	/// @brief Queues a loaded model to be drawn with its own textures and saved as a .png.
