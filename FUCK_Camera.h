@@ -529,8 +529,9 @@ namespace FUCK
 
 	/// @brief Offset bases: eases from the view last on screen, whoever's it was, to wherever this session has the camera, its FOV included.
 	/// Call it as the camera underneath jumps, e.g. a menu re-aiming its own, or once this session resumes after another's.
+	/// With no session, it eases to the game's camera instead, e.g. after EndCameraSession(), or as the game's about to jump. Not in VR.
 	/// @param seconds How long it takes. The session's own moves and framing carry on meanwhile.
-	/// @return false until the session is running, with kInstantMoves, or if nothing's been on screen in the last half a second.
+	/// @return false while another plugin's session runs, with kInstantMoves, or if nothing's been on screen in the last half a second.
 	inline bool EaseCamera(ICameraClient* client, float seconds = 0.4f)
 	{
 		auto i = GetInterface();
