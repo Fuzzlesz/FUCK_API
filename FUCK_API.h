@@ -44,13 +44,13 @@ namespace FUCK
 		kRegular,
 		kLarge,
 
-		// The game font's faces, as its menus use them. Each is the regular font when the typeface has no separate face
+		// The faces of the font the game's menus use. Each falls back to the regular font if the typeface doesn't have it
 		kLight,   // Used for labels
 		kMedium,  // The regular font, for text, headers, and buttons
 		kBold,
 
-		// The regular font with game-icons.net's icons (IconsGameIcons.h) in place of Font Awesome's, as the two sets share codes. Both sets can be used in the same text
-		// by pushing this font around the game icons
+		// The regular font, but with game-icons.net icons (IconsGameIcons.h) instead of Font Awesome, as the two share codes. To use both in the
+		// same text, push this font around the game icons
 		kGameIcons
 	};
 
@@ -77,15 +77,16 @@ namespace FUCK
 	};
 
 	// --- Key Codes ---
-	// What every key function takes (IsInputDown, GetIconForKey, key badges, hotkeys).
-	// The keyboard's are its scan codes (RE::BSWin32KeyboardDevice::Key) and the mouse's are SKSE's,
-	// but a gamepad button is SKSE's code plus kGPBase again, so use these for the gamepad rather than SKSE's own
+	// Used by every key function (IsInputDown, GetIconForKey, key badges, hotkeys).
+	// Keyboard keys are scan codes (RE::BSWin32KeyboardDevice::Key) and mouse buttons are SKSE's. Gamepad buttons aren't the same as
+	// SKSE's (they add kGPBase again), so use these or FromSKSE()
 	namespace Keys
 	{
 		inline constexpr std::uint32_t kMBBase = static_cast<std::uint32_t>(SKSE::InputMap::kMacro_MouseButtonOffset);  // 256
 		inline constexpr std::uint32_t kGPBase = static_cast<std::uint32_t>(SKSE::InputMap::kMacro_GamepadOffset);      // 266
 
-		/// @brief An SKSE key code as FUCK's, so a gamepad button from an SKSE event or an MCM setting can be passed on. Keyboard and mouse codes come back as they are.
+		/// @brief Converts an SKSE key code to FUCK's, e.g. for a gamepad button from an SKSE event or MCM setting.
+		/// Keyboard and mouse codes don't change.
 		constexpr std::uint32_t FromSKSE(std::uint32_t a_code) { return a_code >= kGPBase ? a_code + kGPBase : a_code; }
 
 		// Mouse
@@ -119,11 +120,11 @@ namespace FUCK
 		inline constexpr std::uint32_t kGP_RSX = kGPBase + 34;
 		inline constexpr std::uint32_t kGP_RSY = kGPBase + 35;
 
-		// Icons with no key of their own, for GetIconForKey() and key badges. Nothing ever presses these
+		// Icons without a key, for GetIconForKey() and key badges. These are never pressed
 		inline constexpr std::uint32_t kIconBase       = 0x1000;
-		inline constexpr std::uint32_t kIcon_MouseMove = kIconBase + 0;  // a mouse being dragged
-		inline constexpr std::uint32_t kIcon_Wheel     = kIconBase + 1;  // the wheel either way
-		inline constexpr std::uint32_t kIcon_Triggers  = kIconBase + 2;  // LT and RT together, drawn for the gamepad in use
+		inline constexpr std::uint32_t kIcon_MouseMove = kIconBase + 0;  // dragging the mouse
+		inline constexpr std::uint32_t kIcon_Wheel     = kIconBase + 1;  // scrolling either way
+		inline constexpr std::uint32_t kIcon_Triggers  = kIconBase + 2;  // LT and RT together, for the gamepad in use
 	}
 
 	enum class BindResult
@@ -166,22 +167,22 @@ namespace FUCK
 		kExtendBorder        = 1 << 10,  // Draws border outside window bounds
 		kNoResize            = 1 << 11,  // Prevents manual resizing by the user
 		kNoMove              = 1 << 12,  // Prevents manual dragging by the user
-		kAutoResize          = 1 << 13,  // Sizes automatically to contents, decorated or not. Items with no set width take one from the window, so give sliders and the like their own (SetNextItemWidth), or a Dummy for a least width
+		kAutoResize          = 1 << 13,  // Sizes to its contents. Sliders and other items without a set width take it from the window, so give them one (SetNextItemWidth), or use a Dummy to set a minimum width
 		kIgnoreUserScale     = 1 << 14,  // Ignores global UI scaling slider
 		kCustomPosition      = 1 << 15,  // Opts out of Host-managed pos saving/loading
-		kRenderDuringTM      = 1 << 16,  // Renders when 'tm' (Toggle Menus) is set. With HDR on, its colours are distorted then
+		kRenderDuringTM      = 1 << 16,  // Renders when 'tm' (Toggle Menus) is set. Colours are distorted in HDR
 		kCloseOnClickOutside = 1 << 17,  // Closes the window when the user clicks anywhere outside of its bounds
 		kEditable            = 1 << 18,  // Host-managed moving and saving while the FUCK menu is open
 		kScalable            = 1 << 19,  // With kEditable: corner handles scale the window. Read it with GetWindowScale()
 		kAnchorRight         = 1 << 20,  // With kEditable: keeps the right edge fixed. GetDefaultPos() is then the top-right corner
 		kRotatable           = 1 << 21,  // With kEditable: a handle rotates the window's drawn content. Read it with GetWindowRotation()
-		kHideWithHUD         = 1 << 22,  // A HUD widget: hides while the game hides its own HUD (intro, cutscenes, dialogue), and HUD managers may fade it. See IsGameHUDHidden(), EnumerateHUDWidgets()
-		kFadeIn              = 1 << 23,  // Fades in as it opens and out as it closes, over half a second. Its fade out is a copy of its last frame, so Draw() isn't called once closed. It goes back the way it slid in, if it moved itself in Draw(). Pictures and draw callbacks leave the copy at once
-		kFadeInQuick         = 1 << 24,  // As kFadeIn, over about an eighth of a second
+		kHideWithHUD         = 1 << 22,  // A HUD widget: hides with the game's HUD (intro, cutscenes, dialogue), and can be faded by HUD managers. See IsGameHUDHidden(), EnumerateHUDWidgets()
+		kFadeIn              = 1 << 23,  // Fades in and out over half a second. Fades out a copy of the last frame, so Draw() isn't called once closed. Slides back out if Draw() slid it in. Pictures and draw callbacks disappear right away
+		kFadeInQuick         = 1 << 24,  // The same, over about an eighth of a second
 		kWASDNavigation      = 1 << 25,  // Unmodified WASD navigates like the arrow keys while this window has focus
 		kEActivate           = 1 << 26,  // Unmodified E activates the focused item like Enter
 		kNoFocusOnAppearing  = 1 << 27,  // Keep the existing navigation focus when this window appears
-		kPassKeyboardToGame  = 1 << 28   // Without kPassInputToGame: holds the mouse and gamepad, but the keyboard still goes to the game, except while text is typed
+		kPassKeyboardToGame  = 1 << 28   // Without kPassInputToGame: still blocks the mouse and gamepad, but the keyboard goes to the game unless text is being typed
 	};
 
 	enum class TableFlags
@@ -298,7 +299,7 @@ namespace FUCK
 		kCtrlToRebind    = 1 << 2,
 		kAlwaysHighlight = 1 << 3,
 		kNoModifiers     = 1 << 4,
-		kRegularLabel    = 1 << 5   // The label in the regular face rather than the light one labels use, as the game's own button hints are
+		kRegularLabel    = 1 << 5   // Uses the regular font for the label instead of the light one, like the game's own button hints
 	};
 
 	/// @brief What FUCK is taking input for, from GetInputCaptureState().
@@ -306,13 +307,13 @@ namespace FUCK
 	{
 		kNone      = 0,
 		kMenu      = 1 << 0,  // FUCK's main menu is open
-		kGameInput = 1 << 1,  // FUCK is keeping input from the game: the menu or a window without kPassInputToGame is open, the mouse is on a window's frame, or a camera session holds the controls
-		kKeyboard  = 1 << 2,  // a FUCK window wants the keyboard, e.g. a focused widget
-		kMouse     = 1 << 3,  // a FUCK window wants the mouse, e.g. it's under the cursor
-		kTextInput = 1 << 4   // a FUCK text field is being typed in
+		kGameInput = 1 << 1,  // FUCK is blocking the game's input: the menu or a window without kPassInputToGame is open, the mouse is on a window's frame, or a camera session is using it
+		kKeyboard  = 1 << 2,  // a FUCK window is using the keyboard, e.g. a focused widget
+		kMouse     = 1 << 3,  // a FUCK window is using the mouse, e.g. it's under the cursor
+		kTextInput = 1 << 4   // someone's typing in a FUCK text field
 	};
 
-	/// @brief The menus SetItemDisplayHidden() hides the 3D preview or the item cards in.
+	/// @brief The menus SetItemDisplayHidden() can hide the 3D preview or item cards in.
 	enum class ItemMenus : int
 	{
 		kNone  = 0,
@@ -370,28 +371,28 @@ namespace FUCK
 	};
 
 	// --- Images ---
-	/// @brief How RequestImage() shows a mask, such as a warpaint's, that's grey rather than see-through: white, as opaque as it's bright.
+	/// @brief How RequestImage() shows a greyscale mask, e.g. a warpaint's: in white, with brightness as opacity.
 	enum class ImageMask : std::uint8_t
 	{
 		kNone,
-		kDetect,  // where it's grey and nothing in it is see-through, or everything is. Any other picture is left as it is
-		kTint     // always, for a face tint's, by its red as the game reads it, or its alpha where its red's all one value
+		kDetect,  // only if it's grey, and either fully opaque or fully see-through. Other pictures aren't changed
+		kTint     // always. For face tints: uses red like the game does, or alpha if the red's all one value
 	};
 
 	/// @brief Options for RequestImage().
 	struct ImageRequest
 	{
 		std::uint32_t size       = sizeof(ImageRequest);  // Lets later versions add options, leave as is
-		const char*   path       = nullptr;               // The image file, or a .dds, as for LoadImage(). A game texture is found loose or in a .bsa, e.g. "textures\\a.dds". Copied
+		const char*   path       = nullptr;               // The image file, or a .dds, same as LoadImage(). Game textures can be loose or in a .bsa, e.g. "textures\\a.dds". Copied
 		float         scale      = 1.0f;                  // e.g. 0.25 for a thumbnail
-		const char*   cachePath  = nullptr;               // Optional. A copy saved here is loaded instead, and the scaled image is saved here when there's none. Copied
+		const char*   cachePath  = nullptr;               // Optional. Loads a copy saved here if there is one, otherwise saves the scaled image here. Copied
 		bool          background = true;                  // Loads on a background thread. false loads before returning
 		bool          urgent     = false;                 // Background only: goes ahead of other waiting loads, e.g. the image being viewed
 		std::uint8_t  unused[6]{};                        // Leave as is
-		std::uint32_t maxSize    = 0;                     // Shrunk to fit this many pixels each way, e.g. for textures of any size. 0 doesn't
-		bool          crop       = false;                 // Cut to a square around whatever isn't see-through
+		std::uint32_t maxSize    = 0;                     // Shrinks to fit this many pixels each way, e.g. for textures of any size. 0 to skip
+		bool          crop       = false;                 // Crops to a square around anything that isn't see-through
 		ImageMask     mask       = ImageMask::kNone;
-		ImVec4        backdrop{};                         // Drawn behind it. Zero alpha leaves it see-through
+		ImVec4        backdrop{};                         // Drawn behind it. Zero alpha for none
 	};
 
 	enum class ImageState
@@ -402,34 +403,34 @@ namespace FUCK
 		kFailed    // the file couldn't be loaded
 	};
 
-	/// @brief A picture card for Card(): a picture with its name under it, e.g. one entry in a gallery.
+	/// @brief A picture card for Card(), with its name underneath, e.g. for a gallery.
 	struct CardDesc
 	{
 		std::uint32_t size      = sizeof(CardDesc);   // Lets later versions add options, leave as is
-		const char*   id        = nullptr;            // Unique among its siblings, as a label's ID is
-		const char*   name      = nullptr;            // Optional. Under the picture, cut with "..." when it doesn't fit
-		ImVec4        nameColor{};                    // Optional, e.g. to mark one that doesn't fit. Zero alpha keeps the theme's
+		const char*   id        = nullptr;            // Unique among its siblings, like a label's ID
+		const char*   name      = nullptr;            // Optional. Shown under the picture, and cut off with "..." if it doesn't fit
+		ImVec4        nameColor{};                    // Optional, e.g. to mark one that doesn't fit. Zero alpha uses the theme's
 		void*         image     = nullptr;            // A FUCK image handle. Drawn once it's ready
-		ImageState    state     = ImageState::kNone;  // While there's no picture to draw: kLoading spins and kFailed crosses
-		const char*   glyph     = nullptr;            // Optional. An icon in an empty picture, e.g. ICON_FA_IMAGE
-		float         side      = 0.0f;               // The picture's width, e.g. as CardGrid() hands it
-		float         aspect    = 1.0f;               // The picture's height over its width
-		float         alpha     = 1.0f;               // The picture's opacity, e.g. to fade it in
-		bool          selected  = false;              // Edged as the theme edges its lit tab
+		ImageState    state     = ImageState::kNone;  // Shown while there's no picture: kLoading spins, kFailed shows a cross
+		const char*   glyph     = nullptr;            // Optional. An icon for when there's no picture, e.g. ICON_FA_IMAGE
+		float         side      = 0.0f;               // The picture's width, e.g. from CardGrid()
+		float         aspect    = 1.0f;               // Height over width
+		float         alpha     = 1.0f;               // Opacity, e.g. to fade it in
+		bool          selected  = false;              // Edged like the theme's active tab
 		bool          showStar  = false;              // A favourite star in the picture's top-left corner
 		bool          favourite = false;
-		float         tooltipPicture = 0.0f;          // Optional. The picture shown this wide over a tooltip set while it's hovered, e.g. 256 scaled. 0 none
+		float         tooltipPicture = 0.0f;          // Optional. Shows the picture this wide in the card's tooltip, e.g. 256 scaled. 0 for none
 	};
 
-	/// @brief What happened to a card drawn by Card().
+	/// @brief The result of drawing a Card().
 	struct CardResult
 	{
 		bool   clicked        = false;
 		bool   hovered        = false;
-		bool   favouriteAsked = false;  // The star clicked, or the pad's Y over the card
+		bool   favouriteAsked = false;  // The star was clicked, or Y was pressed on a gamepad
 		bool   starHovered    = false;  // e.g. for a tooltip on the star
-		bool   nameCut        = false;  // The name didn't fit, e.g. to show it whole in a tooltip
-		ImVec2 pictureMin{};            // Where the picture is, for drawing your own marks on it
+		bool   nameCut        = false;  // The name didn't fit, e.g. to show it in a tooltip
+		ImVec2 pictureMin{};            // Where the picture is, for drawing on top of it
 		ImVec2 pictureMax{};
 	};
 
@@ -437,15 +438,15 @@ namespace FUCK
 	struct CaptureRequest
 	{
 		std::uint32_t size     = sizeof(CaptureRequest);  // Lets later versions add options, leave as is
-		ImVec2        min{};                              // The area to keep, in screen pixels as GetDisplaySize() measures. Empty keeps it all
+		ImVec2        min{};                              // The area to save, in screen pixels like GetDisplaySize(). Empty for the whole screen
 		ImVec2        max{};
-		const char*   path     = nullptr;                 // The .png to write. Its folders are made. Copied
-		ImVec2        outSize{};                          // Scaled to this. Zero keeps the area's size
+		const char*   path     = nullptr;                 // The .png to write. Creates any missing folders. Copied
+		ImVec2        outSize{};                          // Scales to this. Zero keeps the area's size
 		void*         userdata = nullptr;
 		void (*callback)(const char* path, bool success, void* userdata) = nullptr;  // Optional. Called on a background thread once written
 	};
 
-	/// @brief The theme's own colours that have no ImGuiCol, for GetThemeColor().
+	/// @brief Theme colours that don't have an ImGuiCol, for GetThemeColor().
 	enum class ThemeColor
 	{
 		kTextHovered,
@@ -489,29 +490,29 @@ namespace FUCK
 		virtual const char* PluginName() const { return FUCK::g_pluginName; }
 
 		/// @brief The tool's name in the sidebar.
-		/// @note With PluginName(), it's what the user's settings for the tool are saved under (its group, place, name,
-		/// favourite and hidden state), so keep it the same between sessions or they won't find it again.
+		/// @note The user's settings for the tool (group, place, name, favourite, and hidden state) are saved under this and PluginName(),
+		/// so don't change it between sessions.
 		virtual const char* Name() const = 0;
 
 		/// @brief The sidebar group this tool sits in, or nullptr for the top level.
-		/// @note "::" nests groups, up to 4 deep, e.g. "Camera::Presets". Tools naming the same group share it,
-		/// in registration order. The string must stay alive, so build it once if it's put together at runtime.
-		/// @note Read when the tool registers. Call FUCK::RefreshTools() if it changes. Where the user has moved it wins.
+		/// @note "::" nests groups, up to 4 deep, e.g. "Camera::Presets". Tools with the same group share it, in registration order.
+		/// The string must stay alive, so build it once if it's made at runtime.
+		/// @note Read when the tool registers. Call FUCK::RefreshTools() if it changes. If the user has moved the tool, that wins.
 		virtual const char* Group() const { return nullptr; }
 		virtual void        Draw() = 0;
 
-		/// @brief Called every frame the host draws, for every tool, not just the open one. Check your own state before drawing.
+		/// @brief Called every frame FUCK draws, for every tool, not just the open one. Check your own state before drawing.
 		virtual void        RenderOverlay() {}
 
-		/// @brief Called when the tool is selected or deselected, and when the menu opens or closes while it's selected.
+		/// @brief Called when the tool is selected or deselected, or the menu opens or closes while it's selected.
 		virtual void        OnOpen() {}
 		virtual void        OnClose() {}
 
-		/// @brief The event is a const RE::InputEvent* const*. Called as the game dispatches input, outside the frame, so
-		/// don't draw here. Every tool gets it, the open one first. Return true to consume it and stop later handlers.
+		/// @brief The event is a const RE::InputEvent* const*. Called outside the frame, so don't draw here.
+		/// Every tool gets it, the open one first. Return true to consume it and stop later handlers.
 		virtual bool        OnAsyncInput(const void*) { return false; }
 
-		/// @brief Whether the tool is listed in the sidebar. Read like Group(), so call FUCK::RefreshTools() after it changes.
+		/// @brief Whether the tool is listed in the sidebar. Call FUCK::RefreshTools() if it changes.
 		virtual bool        ShowInSidebar() const { return true; }
 	};
 
@@ -1066,14 +1067,14 @@ namespace FUCK
 		return true;
 	}
 
-	/// @brief The host keeps the pointer for the session, so the tool must outlive it. Tools can't be unregistered.
+	/// @brief FUCK keeps the pointer for the session, so the tool must outlive it. Tools can't be unregistered.
 	/// @note A second tool with the same PluginName() and Name() is ignored.
 	inline void RegisterTool(ITool* tool)
 	{
 		if (auto i = GetInterface())
 			i->RegisterTool(tool);
 	}
-	/// @brief The host keeps the pointer until UnregisterWindow(), so the window must outlive it.
+	/// @brief FUCK keeps the pointer until UnregisterWindow(), so the window must outlive it.
 	/// @note A second window with the same PluginName() and Id() is ignored.
 	inline void RegisterWindow(IWindow* window)
 	{
@@ -1424,7 +1425,7 @@ namespace FUCK
 		if (auto i = GetInterface())
 			i->SetGameTimeFrozen(frozen);
 	}
-	// Each held while any plugin asks, so letting go only lets go of this plugin's ask
+	// Tracked per plugin, so letting go only affects this plugin's
 	inline void SetAutoVanityBlocked(bool blocked)
 	{
 		if (auto i = GetInterface())
@@ -1695,7 +1696,7 @@ namespace FUCK
 		}
 		return ImVec2(0, 0);
 	}
-	/// @brief Moves the window, e.g. to slide it in from Draw(). Call it before drawing anything there, as child windows already drawn stay where they were.
+	/// @brief Moves the window, e.g. to slide it in from Draw(). Call it before drawing anything, or child windows get left behind.
 	inline void SetWindowPos(const ImVec2& pos, int cond = 0)
 	{
 		if (auto i = GetInterface())
@@ -1760,7 +1761,7 @@ namespace FUCK
 		if (auto i = GetInterface())
 			i->TreePop();
 	}
-	/// @note Doesn't indent its contents, as it has no end call. Indent them yourself, or use StickyHeader or TreeNode, which do.
+	/// @note Doesn't indent its contents. Indent them yourself, or use StickyHeader or TreeNode, which do.
 	inline bool CollapsingHeader(const char* label, int flags = 0) { return GetInterface() ? GetInterface()->CollapsingHeader(label, flags) : false; }
 
 	inline bool BeginPopupContextItem(const char* str_id = nullptr, int mouse_button = 1)
@@ -1945,7 +1946,7 @@ namespace FUCK
 	// Strings & Utilities
 	// --------------------------------------------------
 
-	/// @brief Translates a "$Key". The result stays valid for the session, or is the key itself if it has no translation.
+	/// @brief Translates a "$Key". The result is valid for the session, and is the key itself if it has no translation.
 	inline const char* Translate(const char* key) { return GetInterface() ? GetInterface()->GetTranslation(key) : key; }
 	inline void        LoadTranslation(const char* pluginName)
 	{
@@ -1986,9 +1987,9 @@ namespace FUCK
 	// [ SECTION 4 ] SMART WRAPPERS & UTILITIES
 	// ==================================================
 
-	/// @brief A tool that's just a name, a group and a draw function, for pages that need nothing more.
-	/// @note The name and group are copied, so they can be built at runtime. Create it after Connect() so "$Key"_T
-	/// names are translated. It can't be copied or moved, so it stays where the host's pointer expects it.
+	/// @brief A tool with just a name, a group, and a draw function, for simple pages.
+	/// @note The name and group are copied, so they can be built at runtime. Create it after Connect() so "$Key"_T names are translated.
+	/// It can't be copied or moved, as FUCK keeps a pointer to it.
 	class SimpleTool : public ITool
 	{
 	public:
@@ -2014,7 +2015,7 @@ namespace FUCK
 	};
 
 	/// @brief RAII wrapper for custom images.
-	/// @note The handle is the host's, not a texture ImGui can draw. Only pass it to FUCK's image functions.
+	/// @note The handle is FUCK's own, not a texture ImGui can draw. Only pass it to FUCK's image functions.
 	class Image
 	{
 	public:
@@ -2051,7 +2052,7 @@ namespace FUCK
 		Image(const Image&)            = delete;
 		Image& operator=(const Image&) = delete;
 
-		/// @brief An image loaded through RequestImage(), e.g. in the background. Its size is known once it's ready.
+		/// @brief Loads an image with RequestImage(), e.g. in the background. The size is known once it's ready.
 		static Image Request(const ImageRequest& a_request)
 		{
 			Image image;
@@ -2079,7 +2080,7 @@ namespace FUCK
 		[[nodiscard]] float  GetHeight() const { return GetSize().y; }
 		[[nodiscard]] ImVec2 GetSize() const
 		{
-			// A background load's size is read once it's ready
+			// A background load's size isn't known until it's ready
 			if (_handle && _width == 0.0f) {
 				if (auto i = GetInterface())
 					i->GetImageInfo(_handle, &_width, &_height);
@@ -2155,7 +2156,7 @@ namespace FUCK
 	{
 	public:
 		// --- Automatically defaults to the globally registered plugin name ---
-		// Another plugin's name reads and writes its settings instead, and it hears of a save through AddSettingsListener()
+		// Pass another plugin's name to use its settings instead. It's told about saves through AddSettingsListener()
 		PluginSettings(const char* a_pluginName = FUCK::g_pluginName) :
 			_pluginName(a_pluginName) {}
 
@@ -2177,7 +2178,7 @@ namespace FUCK
 				i->SavePluginSettings(_pluginName, g_pluginName, false, &a_func, [](CSimpleIniA& ini, void* ud) { (*static_cast<INIFunc*>(ud))(ini); });
 		}
 
-		/// @brief Loads or saves a settings struct through its list of fields, see INI::Fields. Defaults are the struct's own unless passed.
+		/// @brief Loads or saves a settings struct through its fields, see INI::Fields. Uses the struct's own defaults unless passed.
 		template <class T>
 		void Load(const INI::Fields<T>& a_fields, T& a_values, const T& a_defaults = T{}) const
 		{
@@ -2297,8 +2298,8 @@ namespace FUCK
 			strncpy_s(dest, N, val, _TRUNCATE);
 		}
 
-		/// @brief A settings struct's INI keys, each named once with the member it fills. Defaults are the struct's own initialisers
-		/// unless others are passed, and a value left at its default is taken out of the user's INI rather than written.
+		/// @brief A settings struct's INI keys, each listed once with its member. Uses the struct's own defaults unless passed, and values left
+		/// at their default are removed from the user's INI.
 		/// Members can be bool, float, double, std::string, or any integer or enum type.
 		/// @code
 		/// struct Values { bool enabled = true; float speed = 1.0f; };
@@ -2545,7 +2546,7 @@ namespace FUCK
 		}
 	}
 
-	/// @brief A packed IM_COL32 colour as floats, without needing ImGui's own conversion linked in.
+	/// @brief Converts a packed IM_COL32 colour to floats, without needing to link ImGui.
 	inline ImVec4 ColorU32ToFloat4(ImU32 a_color)
 	{
 		constexpr float s = 1.0f / 255.0f;
@@ -2553,7 +2554,7 @@ namespace FUCK
 			((a_color >> IM_COL32_A_SHIFT) & 0xFF) * s };
 	}
 
-	/// @brief Rotates a point about a centre, clockwise in screen space.
+	/// @brief Rotates a point around a centre, clockwise in screen space.
 	inline ImVec2 RotatePoint(const ImVec2& a_point, const ImVec2& a_center, float a_degrees)
 	{
 		float rad = a_degrees * (3.14159265f / 180.0f);
@@ -2565,7 +2566,7 @@ namespace FUCK
 	}
 
 	/// @brief Visual for UI widget editing. Handles Screen-Space and Window-Space.
-	/// @note With rotation, the outline turns about its centre clockwise, in degrees.
+	/// @note With rotation, the outline turns clockwise around its centre, in degrees.
 	inline void DrawEditorBounds(const ImVec2& min, const ImVec2& max, EditorBoundsState state = EditorBoundsState::kNormal, float thickness = 2.0f, bool screenSpace = false, const ImVec2* customAnchor = nullptr, float rotation = 0.0f)
 	{
 		ImU32 boundsColor = GetEditorBoundsColor(state);
@@ -2606,12 +2607,12 @@ namespace FUCK
 		}
 	}
 
-	/// @brief Drag state for EditorResizeHandles. Keep one per widget, between frames.
+	/// @brief Drag state for EditorResizeHandles. Keep one per widget between frames.
 	struct EditorResizeState
 	{
 		int    corner  = -1;         // 0-3 clockwise from top-left, -1 = idle
 		bool   hovered = false;      // skip starting a move while true
-		ImVec2 scale{ 1.0f, 1.0f };  // size against the rect at drag start, equal when aspect is locked
+		ImVec2 scale{ 1.0f, 1.0f };  // size relative to the rect at drag start, equal when aspect is locked
 		ImVec2 pivot;                // fixed opposite corner, in screen space
 		ImVec2 startMin;
 		ImVec2 startMax;
@@ -2630,9 +2631,9 @@ namespace FUCK
 	};
 
 	/// @brief Corner drag-to-resize handles for an editor outline (screen space). Outputs the resized rect.
-	/// Note: a_windowHovered says whether the handles may take the mouse, e.g. IsWindowHovered() for handles drawn in a window.
-	/// With a_rotation, the box turns about its centre and the output rect is unrotated, so use scale and pivot instead.
-	/// Each corner is a button, so grabbing one doesn't also drag the window. Call after your content, as the cursor is left after the handles.
+	/// Note: a_windowHovered is whether the handles can take the mouse, e.g. IsWindowHovered() for handles in a window.
+	/// With a_rotation, the box turns around its centre and the output rect is unrotated, so use scale and pivot instead.
+	/// Grabbing a corner doesn't drag the window too. Call after your content, as this leaves the cursor after the handles.
 	/// @note For more than one in the same window, wrap each in PushID()/PopID() so their handles don't clash.
 	inline EditorHandleResult EditorResizeHandles(const ImVec2& a_min, const ImVec2& a_max, EditorResizeState& a_state, ImVec2& a_outMin, ImVec2& a_outMax,
 		bool a_windowHovered, bool a_lockAspect = true, const ImVec2& a_minSize = { 50.0f, 50.0f }, const ImVec2& a_maxSize = { 100000.0f, 100000.0f }, float a_rotation = 0.0f)
@@ -2648,7 +2649,7 @@ namespace FUCK
 		a_outMin = a_min;
 		a_outMax = a_max;
 
-		// An invisible button on each corner, so pressing one doesn't also drag the window it's drawn in.
+		// An invisible button on each corner, so dragging one doesn't drag the window too.
 		// The cursor isn't moved back afterwards, as ImGui errors when a moved cursor has no item after it
 		static const char* const buttonIds[4] = { "##FUCK_EditorResize0", "##FUCK_EditorResize1", "##FUCK_EditorResize2", "##FUCK_EditorResize3" };
 		for (int i = 0; i < 4; ++i) {
@@ -2689,7 +2690,7 @@ namespace FUCK
 			ImVec2 grabbed = cornerOf(a_state.startMin, a_state.startMax, a_state.corner);
 			ImVec2 pivot   = cornerOf(a_state.startMin, a_state.startMax, (a_state.corner + 2) % 4);
 
-			// Turn the drag back into the box's own unrotated axes
+			// Turn the drag back into the box's own axes
 			ImVec2 drag = RotatePoint({ mouse.x - a_state.startMouse.x, mouse.y - a_state.startMouse.y }, { 0.0f, 0.0f }, -a_rotation);
 
 			// Moving away from the pivot grows the rect
@@ -2735,7 +2736,7 @@ namespace FUCK
 		return result;
 	}
 
-	/// @brief Drag state for EditorRotateHandle. Keep one per widget, between frames.
+	/// @brief Drag state for EditorRotateHandle. Keep one per widget between frames.
 	struct EditorRotateState
 	{
 		bool  active     = false;
@@ -2744,10 +2745,10 @@ namespace FUCK
 		float startAngle = 0.0f;
 	};
 
-	/// @brief Rotation handle above an editor outline (screen space), turning about a_pivot. Hold Shift to snap.
-	/// Note: a_windowHovered says whether the handle may take the mouse, e.g. IsWindowHovered() for a handle drawn in a window.
-	/// With a_rotation, the handle turns with the box. Call last in the window, as the cursor is left after the handle.
-	/// @note For more than one in the same window, wrap each in PushID()/PopID() so their handles don't clash..
+	/// @brief Rotation handle above an editor outline (screen space), turning around a_pivot. Hold Shift to snap.
+	/// Note: a_windowHovered is whether the handle can take the mouse, e.g. IsWindowHovered() for a handle in a window.
+	/// With a_rotation, the handle turns with the box. Call last in the window, as this leaves the cursor after the handle.
+	/// @note For more than one in the same window, wrap each in PushID()/PopID() so their handles don't clash.
 	inline EditorHandleResult EditorRotateHandle(const ImVec2& a_min, const ImVec2& a_max, const ImVec2& a_pivot, EditorRotateState& a_state, bool a_windowHovered,
 		float a_snapDegrees = 15.0f, float a_rotation = 0.0f)
 	{
@@ -2759,7 +2760,7 @@ namespace FUCK
 		const ImVec2 handle = RotatePoint({ center.x, a_min.y - Scale(24.0f) }, center, a_rotation);
 		const ImVec2 mouse  = GetMousePos();
 
-		// An invisible button on the handle, so pressing it doesn't also drag the window it's drawn in.
+		// An invisible button on the handle, so dragging it doesn't drag the window too.
 		// The cursor isn't moved back afterwards, as ImGui errors when a moved cursor has no item after it
 		SetCursorScreenPos({ handle.x - radius, handle.y - radius });
 		InvisibleButton("##FUCK_EditorRotate", { radius * 2.0f, radius * 2.0f });
@@ -2768,7 +2769,7 @@ namespace FUCK
 		float dy        = mouse.y - handle.y;
 		a_state.hovered = !a_state.active && a_windowHovered && (dx * dx + dy * dy) <= radius * radius;
 
-		// Screen Y points down, so atan2 already increases clockwise
+		// Screen Y points down, so atan2 is already clockwise
 		float mouseAngle = std::atan2(mouse.y - a_pivot.y, mouse.x - a_pivot.x) * RAD2DEG;
 
 		auto result = EditorHandleResult::kNone;
@@ -2902,8 +2903,7 @@ namespace FUCK
 		return GetInterface() ? GetInterface()->ComboWithFilter(label, current_item, ptrs.data(), static_cast<int>(ptrs.size()), popup_max_height_in_items) : false;
 	}
 
-	/// @overload Edits a std::string. str is updated on every edit, whatever the flags; the return value is ImGui's for those
-	/// flags, e.g. true only on Enter with ImGuiInputTextFlags_EnterReturnsTrue.
+	/// @overload For std::string. str is updated on every edit, but the return value still depends on the flags.
 	inline bool InputText(const char* label, std::string* str, int flags = 0)
 	{
 		if (!str)
@@ -2990,7 +2990,7 @@ namespace FUCK
 		return GetInterface() ? GetInterface()->InputTextMultiline(label, buf, buf_size, size, flags) : false;
 	}
 
-	/// @overload Edits a std::string. str is updated on every edit, whatever the flags; the return value is ImGui's for those flags.
+	/// @overload For std::string. str is updated on every edit, but the return value depends on the flags.
 	inline bool InputTextMultiline(const char* label, std::string* str, const ImVec2& size = ImVec2(0, 0), int flags = 0)
 	{
 		if (!str || !GetInterface())
@@ -3035,7 +3035,7 @@ namespace FUCK
 			i->OpenPopup(str_id, static_cast<int>(flags));
 	}
 
-	/// @brief Its corners follow the theme. It fits its contents, unless SetNextWindowSize() gave it a size, which it keeps and scrolls within.
+	/// @brief Uses the theme's corners. Fits its contents, or scrolls if SetNextWindowSize() gave it a size.
 	/// @param flags Currently ignored. Reserved for future updates.
 	inline bool BeginPopup(const char* str_id, WindowFlags flags = WindowFlags::kNone)
 	{
@@ -3201,8 +3201,7 @@ namespace FUCK
 		return GetInterface() ? GetInterface()->VSliderFloat(label, size, v, v_min, v_max, format) : false;
 	}
 	/// @brief Vertical slider with optional buttons above and below. A button is drawn when its label is set.
-	/// @note A button without a label keeps its space, so a row of these with the same slider size lines up,
-	/// including one with no buttons. For a lone slider without that space, use VSliderFloat.
+	/// @note A button without a label still takes up space, so sliders of the same size line up in a row. For just a slider, use VSliderFloat.
 	inline bool VSliderButton(const char* str_id, const ImVec2& slider_size, float* v, float v_min, float v_max, const char* format = "%.3f", const char* top_label = nullptr, const char* bottom_label = nullptr, bool* out_top_pressed = nullptr, bool* out_bottom_pressed = nullptr)
 	{
 		return GetInterface() ? GetInterface()->VSliderButton(str_id, slider_size, v, v_min, v_max, format, top_label, bottom_label, out_top_pressed, out_bottom_pressed) : false;
@@ -3213,16 +3212,15 @@ namespace FUCK
 	// --------------------------------------------------
 
 	/// @brief Disables the gamepad "tweak fast" modifier (holding RB) on sliders and drags.
-	/// While RB is held, ImGui normally multiplies every d-pad step by 10. Push this around
-	/// widgets where your plugin uses RB for something else (e.g. a hold-to-interact modifier)
-	/// so each d-pad press moves exactly one step.
+	/// ImGui normally multiplies d-pad steps by 10 while RB is held. Push this around widgets where your plugin uses RB for something
+	/// else (e.g. a hold-to-interact modifier), so each press moves one step.
 	inline void PushGamepadTweakFastDisabled()
 	{
 		if (auto i = GetInterface())
 			i->PushGamepadTweakFastDisabled();
 	}
 
-	/// @brief Pops a PushGamepadTweakFastDisabled(). The modifier is active again once every push has been popped.
+	/// @brief Pops a PushGamepadTweakFastDisabled(). The modifier works again once every push is popped.
 	inline void PopGamepadTweakFastDisabled()
 	{
 		if (auto i = GetInterface())
@@ -3230,15 +3228,15 @@ namespace FUCK
 	}
 
 	/// @brief Disables the gamepad "tweak slow" modifier (holding LB) on sliders and drags.
-	/// While LB is held, ImGui normally makes d-pad steps finer (1/10 on drags and on sliders
-	/// with a decimal format). Push this around widgets where your plugin uses LB for something else.
+	/// ImGui normally makes d-pad steps finer while LB is held (1/10 on drags, and on sliders with a decimal format). Push this around
+	/// widgets where your plugin uses LB for something else.
 	inline void PushGamepadTweakSlowDisabled()
 	{
 		if (auto i = GetInterface())
 			i->PushGamepadTweakSlowDisabled();
 	}
 
-	/// @brief Pops a PushGamepadTweakSlowDisabled(). The modifier is active again once every push has been popped.
+	/// @brief Pops a PushGamepadTweakSlowDisabled(). The modifier works again once every push is popped.
 	inline void PopGamepadTweakSlowDisabled()
 	{
 		if (auto i = GetInterface())
@@ -3264,7 +3262,7 @@ namespace FUCK
 		}
 	}
 
-	/// @brief Scales the font, padding, spacing, and rounding until PopScale(). Nested calls replace the scale, they don't compound.
+	/// @brief Scales the font, padding, spacing, and rounding until PopScale(). Nested calls replace the scale instead of stacking.
 	/// @param font Defaults to the regular font.
 	inline void PushScale(float scaleMultiplier, ImFont* font = nullptr)
 	{
@@ -3363,7 +3361,7 @@ namespace FUCK
 		return GetInterface() ? GetInterface()->ColorPicker4(label, col, static_cast<int>(flags), ref_col) : false;
 	}
 
-	/// @brief Returns true on the frame the last item became active. Pair with IsItemDeactivatedAfterEdit() to capture values before an edit (e.g. for undo).
+	/// @brief Returns true on the frame the last item became active. Use with IsItemDeactivatedAfterEdit() to get the value before an edit.
 	inline bool IsItemActivated() { return GetInterface() ? GetInterface()->IsItemActivated() : false; }
 
 	/// @brief Whether the hotkey that toggles the FUCK menu is enabled. See SetHotkeyEnabled.
@@ -3390,9 +3388,9 @@ namespace FUCK
 		i->TextColoredWrapped(GetStyleColorVec4(ImGuiCol_TextDisabled), buf);
 	}
 
-	/// @brief Joins an icon glyph and text into one label, for any widget that takes a label.
+	/// @brief Joins an icon and text into one label, for any widget that takes a label.
 	/// e.g. FUCK::Button(FUCK::IconText(ICON_FA_GEAR, "$MyPlugin_Settings"_T))
-	/// @note Use the result straight away. To keep it, copy it into a std::string.
+	/// @note Use the result right away. To keep it, copy it into a std::string.
 	inline const char* IconText(const char* icon, const char* text)
 	{
 		static thread_local char buffers[8][256];
@@ -3412,7 +3410,7 @@ namespace FUCK
 			i->BeginStickyList(str_id, size.x, size.y, border);
 	}
 
-	/// @brief A section header in a sticky list. Draw the section's rows when it returns true.
+	/// @brief A section header in a sticky list. Draw the section's rows if it returns true.
 	/// @param open Optional. Your own bool for the open state, e.g. for an Expand All button.
 	/// @param count Optional. Shown on the right of the header.
 	inline bool StickyHeader(const char* label, bool* open = nullptr, int count = -1, int flags = 0)
@@ -3427,17 +3425,17 @@ namespace FUCK
 			i->EndStickyList();
 	}
 
-	/// @brief Tells the sidebar your tools have changed what they return from Name(), Group() or ShowInSidebar().
-	/// They're read again on the next frame. Call it once after a batch of changes, not per tool. Safe from any thread.
-	/// @note The objects and strings the old values pointed to must stay alive until then.
+	/// @brief Tells the sidebar that your tools' Name(), Group(), or ShowInSidebar() have changed.
+	/// They're read again next frame, so just call it once after all your changes. Safe from any thread.
+	/// @note Keep the old objects and strings alive until then.
 	inline void RefreshTools()
 	{
 		if (auto i = GetInterface())
 			i->RefreshTools();
 	}
 
-	/// @brief Whether the game has hidden its own HUD: the intro cart ride, cutscenes, dialogue, and the like.
-	/// @note What kHideWithHUD windows follow. Updated once a frame. FUCK hiding the HUD under its own menu doesn't count.
+	/// @brief Whether the game has hidden its own HUD, e.g. for the intro cart ride, cutscenes, or dialogue.
+	/// @note Updated once a frame. kHideWithHUD windows follow this. FUCK's own menu hiding the HUD doesn't count.
 	inline bool IsGameHUDHidden() { return GetInterface() ? GetInterface()->IsGameHUDHidden() : false; }
 
 	/// @brief Calls a_func(pluginName, windowId, title) for each window flagged kHideWithHUD, open or not.
@@ -3453,8 +3451,8 @@ namespace FUCK
 	}
 
 	/// @brief Fades a kHideWithHUD window by a_alpha (0-1). At 0 it's hidden and takes no input. Safe from any thread.
-	/// @note Lasts until cleared. Ignored while the FUCK menu is open if the window is kEditable.
-	/// Doesn't affect IsOpen(), DrawScreen* or RenderOverlay().
+	/// @note Lasts until cleared. Ignored for kEditable windows while the FUCK menu is open.
+	/// Doesn't affect IsOpen(), DrawScreen*, or RenderOverlay().
 	inline void SetWindowAlphaOverride(const char* pluginName, const char* windowId, float alpha)
 	{
 		if (auto i = GetInterface())
@@ -3471,23 +3469,22 @@ namespace FUCK
 	// Version 7
 	// --------------------------------------------------
 
-	/// @brief A searchable combo for entries that each have a key bound to them, such as presets with shortcuts.
-	/// Each row can show its key's icon at the right-hand end, and the caller is told which row is under the cursor, so a key pressed over a row can be bound to it.
-	/// Unlike ComboWithFilter there are no favourites, so entries keep the order given unless the search box is in use.
-	/// @param badgeKeys One key code per item (items_count long), keyboard, mouse or gamepad, as GetIconForKey() takes.
-	/// 0 for an item with no key, or nullptr to draw no icons at all.
-	/// @param hoveredItem Receives the index into items (not into the filtered list) of the row under the mouse or gamepad focus while the list is open, else -1.
-	/// nullptr if not needed.
-	/// @return True on the frame an item is picked, as with Combo().
+	/// @brief A searchable combo for entries with their own keys, e.g. presets with shortcuts.
+	/// Each row can show its key's icon. hoveredItem gives you the row under the cursor, so you can bind a key pressed over it.
+	/// Unlike ComboWithFilter, there are no favourites, so entries keep the order given.
+	/// @param badgeKeys One key code per item (keyboard, mouse, or gamepad), like GetIconForKey() takes.
+	/// 0 for an item with no key, or nullptr for no icons at all.
+	/// @param hoveredItem Gets the index into items of the hovered or focused row while the list is open, otherwise -1. nullptr if not needed.
+	/// @return true on the frame an item is picked, like Combo().
 	inline bool ComboWithKeyBadges(const char* label, int* current_item, const char* const* items, int items_count, const std::uint32_t* badgeKeys, int* hoveredItem, int popup_max_height_in_items = -1)
 	{
 		return GetInterface() ? GetInterface()->ComboWithKeyBadges(label, current_item, items, items_count, popup_max_height_in_items, badgeKeys, hoveredItem) : false;
 	}
 
-	/// @brief Holds an actor still: no animation, AI, or pushing, with the eyes kept open and looking ahead. Works whether or not the game is paused.
-	/// @param holdPhysics Pauses kRunPhysics' FSMP and CBPC while it's held, so the frozen actor's hair and cloth hold still too. They can't
-	/// be held for one actor alone, so false keeps everyone's running.
-	/// @note The actor stays frozen while any plugin holds it, so releasing only lets go of this plugin's hold. Every hold is let go before a save loads.
+	/// @brief Holds an actor still: no animation, AI, or pushing, with their eyes open and looking ahead. Works whether or not the game's paused.
+	/// @param holdPhysics Pauses kRunPhysics' FSMP and CBPC too, so the actor's hair and cloth hold still. This affects everyone, as they can't
+	/// be paused for a single actor. false keeps physics running.
+	/// @note The actor stays frozen while any plugin holds them. Everyone's released before a save loads.
 	inline void SetActorFrozen(RE::Actor* actor, bool frozen, bool holdPhysics = true)
 	{
 		if (auto i = GetInterface())
@@ -3501,24 +3498,24 @@ namespace FUCK
 		return i ? i->IsActorFrozen(actor) : false;
 	}
 
-	/// @brief Loads an image at a scale, in the background or at once, optionally keeping a cached copy, e.g. a gallery's thumbnails.
-	/// Hold it in FUCK::Image (see Image::Request), which releases it. Releasing one still waiting cancels its load.
-	/// @return The handle, drawn by FUCK's image functions once ready and skipped until then. nullptr if the path is missing, or a load done at once failed.
+	/// @brief Loads an image at a scale, in the background or right away, with an optional cached copy, e.g. for a gallery's thumbnails.
+	/// Keep it in a FUCK::Image (see Image::Request) to release it automatically. Releasing one that's still waiting cancels it.
+	/// @return The handle. FUCK's image functions skip it until it's ready. nullptr if there's no path, or loading right away failed.
 	inline void* RequestImage(const ImageRequest& request)
 	{
 		auto i = GetInterface();
 		return i ? i->RequestImage(&request) : nullptr;
 	}
 
-	/// @brief Where a requested image is up to. Images from LoadImage() are always kReady.
+	/// @brief How far along a requested image is. Images from LoadImage() are always kReady.
 	inline ImageState GetImageState(void* image)
 	{
 		auto i = GetInterface();
 		return i && image ? static_cast<ImageState>(i->GetImageState(image)) : ImageState::kNone;
 	}
 
-	/// @brief What FUCK is taking input for this frame, so a plugin's own hotkeys can stand aside, e.g. while typing in a FUCK text field.
-	/// Test it with &, e.g. GetInputCaptureState() & InputCaptureState::kTextInput. Call it from the main thread, as from an input sink or frame hook.
+	/// @brief What FUCK is taking input for this frame, so you can ignore your own hotkeys, e.g. while typing in a FUCK text field.
+	/// Test it with &, e.g. GetInputCaptureState() & InputCaptureState::kTextInput. Call from the main thread, e.g. an input sink or frame hook.
 	/// @return kNone before FUCK's renderer is ready.
 	inline InputCaptureState GetInputCaptureState()
 	{
@@ -3530,28 +3527,27 @@ namespace FUCK
 	// Version 8
 	// --------------------------------------------------
 
-	/// @brief Keeps the item and magic menus' 3D preview empty and their item cards hidden, e.g. while the item's shown on the player instead. Hiding
-	/// clears what's shown now, and once let go both come back with the next item loaded.
-	/// @param withCard false to leave the cards. Covers SkyUI's card or the game's, and moreHUD's.
-	/// @note Hidden while any plugin asks, so letting go only lets go of this plugin's ask. Let go once done.
+	/// @brief Hides the item and magic menus' 3D preview and item cards. When let go, both come back with the next item.
+	/// @param withCard false to keep the cards. Covers SkyUI's or the game's, and moreHUD's.
+	/// @note Tracked per plugin, and hidden while any plugin asks. Let go when you're done.
 	inline void SetItemPreviewHidden(bool hidden, bool withCard = true)
 	{
 		if (auto i = GetInterface())
 			i->SetItemPreviewHidden(FUCK::g_pluginName, hidden, hidden && withCard);
 	}
 
-	/// @brief SetItemPreviewHidden() with the 3D preview and the item cards asked for apart, e.g. to hide only the cards.
-	/// @note The same ask as SetItemPreviewHidden(), so a plugin using both sets the two together each time.
+	/// @brief SetItemPreviewHidden(), but with the 3D preview and item cards separate, e.g. to only hide the cards.
+	/// @note Replaces what this plugin last asked for with either function.
 	inline void SetItemDisplayHidden(bool preview, bool card)
 	{
 		if (auto i = GetInterface())
 			i->SetItemPreviewHidden(FUCK::g_pluginName, preview, card);
 	}
 
-	/// @brief Called after any plugin's settings or keybinds are saved through PluginSettings, by their own plugin or another, e.g. so yours
-	/// reload when another plugin's panel changed them. Your own saves come through too, so check savedBy.
-	/// @param callback pluginName is whose file was saved and savedBy who saved it, nullptr if unknown. keybinds
-	/// for the keybinds file. Called on the thread that saved, once the file's written.
+	/// @brief Called after any plugin's settings or keybinds are saved through PluginSettings, e.g. so you can reload when another plugin's
+	/// panel changes yours. Your own saves count too, so check savedBy.
+	/// @param callback pluginName is whose file was saved, and savedBy is who saved it (nullptr if unknown). keybinds is true for the
+	/// keybinds file. Called on the thread that saved, once the file's written.
 	inline void AddSettingsListener(void* userdata, void (*callback)(const char* pluginName, const char* savedBy, bool keybinds, void* userdata))
 	{
 		if (auto i = GetInterface())
@@ -3567,31 +3563,31 @@ namespace FUCK
 	// Version 9
 	// --------------------------------------------------
 
-	/// @brief AddImage clipped to the theme's corner shape, rounded or cut, so a picture can fill a frame.
+	/// @brief AddImage with the theme's corners, rounded or cut, so a picture can fill a frame.
 	/// @param rounding Corner radius in pixels. GetStyleVar(ImGuiStyleVar_FrameRounding) matches the theme.
-	/// @param corners ImDrawFlags_RoundCorners* bits, to shape only some corners.
+	/// @param corners ImDrawFlags_RoundCorners* bits, to only shape some corners.
 	inline void AddThemedImage(ImTextureID textureId, const ImVec2& min, const ImVec2& max, float rounding, int corners = ImDrawFlags_RoundCornersAll, const ImVec2& uv0 = ImVec2(0, 0), const ImVec2& uv1 = ImVec2(1, 1), const ImVec4& col = ImVec4(1, 1, 1, 1))
 	{
 		if (auto i = GetInterface())
 			i->AddThemedImage((void*)textureId, min, max, uv0, uv1, col, rounding, corners);
 	}
 
-	/// @brief DrawRectFilled in the theme's corner shape, as FUCK's own frames are.
-	/// @param corners ImDrawFlags_RoundCorners* bits, to shape only some corners.
+	/// @brief DrawRectFilled with the theme's corners, like FUCK's own frames.
+	/// @param corners ImDrawFlags_RoundCorners* bits, to only shape some corners.
 	inline void DrawThemedRectFilled(const ImVec2& min, const ImVec2& max, const ImVec4& col, float rounding, int corners = ImDrawFlags_RoundCornersAll)
 	{
 		if (auto i = GetInterface())
 			i->DrawThemedRectFilled(min, max, col, rounding, corners);
 	}
 
-	/// @brief DrawRect in the theme's corner shape, as FUCK's own frames are.
+	/// @brief DrawRect with the theme's corners, like FUCK's own frames.
 	inline void DrawThemedRect(const ImVec2& min, const ImVec2& max, const ImVec4& col, float rounding, float thickness = 1.0f)
 	{
 		if (auto i = GetInterface())
 			i->DrawThemedRect(min, max, col, rounding, thickness);
 	}
 
-	/// @brief One of the theme's colours, to mark a custom control as FUCK marks its own, e.g. kTabBorderActive for a selected item.
+	/// @brief One of the theme's colours, to match custom controls to FUCK's, e.g. kTabBorderActive for a selected item.
 	inline ImVec4 GetThemeColor(ThemeColor which)
 	{
 		ImVec4 v(1, 1, 1, 1);
@@ -3602,52 +3598,49 @@ namespace FUCK
 
 	/// @brief Button() with a selected state and a minimum width.
 	/// @param selected Keeps the border lit, e.g. for the current page in a row of page buttons.
-	/// @param minTextWidth Sizes the button for text at least this wide, e.g. the widest label it switches between, so its width stays put.
+	/// @param minTextWidth Fits text at least this wide, so a button that switches labels doesn't change width.
 	inline bool Button(const char* label, bool selected, float minTextWidth = 0.0f)
 	{
 		auto i = GetInterface();
 		return i ? i->ButtonEx(label, selected, minTextWidth) : false;
 	}
 
-	/// @brief BeginTabBar() that keeps room at the right end for your own item, e.g. a button, so the tabs never run under it. Draw the item
-	/// at the right edge, level with the tabs, then call EndTabBar().
-	/// @param trailingWidth Your item's width. Item spacing is added before it.
+	/// @brief BeginTabBar() with room at the right for your own item. Draw it level with the tabs, then call EndTabBar().
+	/// @param trailingWidth Your item's width. Item spacing is added for you.
 	inline bool BeginTabBarWithTrailing(const char* str_id, float trailingWidth, int flags = 0)
 	{
 		auto i = GetInterface();
 		return i ? i->BeginTabBarWithTrailing(str_id, trailingWidth, flags) : false;
 	}
 
-	/// @brief A themed combo box whose rows you draw, e.g. with Selectable() or FavouriteSelectable(), for rows Combo() can't do, such as
-	/// disabled rows or rows with their own tooltips. It draws no label.
-	/// @param id Its ID, e.g. "##target". @param preview The closed box's text.
-	/// @param width 0 for the item width. @param itemCount The number of rows, sizing the dropdown to fit up to 8 before it scrolls.
-	/// @return True while open: draw the rows, then call EndCombo().
+	/// @brief A themed combo box where you draw the rows, e.g. with Selectable() or FavouriteSelectable(), for things Combo() can't do like
+	/// disabled rows or tooltips. Doesn't draw a label.
+	/// @param id Its ID, e.g. "##target". @param preview The text shown while it's closed.
+	/// @param width 0 for the item width. @param itemCount The number of rows. Fits up to 8 before it scrolls.
+	/// @return true while open: draw the rows, then call EndCombo().
 	inline bool BeginComboStyled(const char* id, const char* preview, float width = 0.0f, int itemCount = 8)
 	{
 		auto i = GetInterface();
 		return i ? i->BeginComboStyled(id, preview, width, itemCount) : false;
 	}
 
-	/// @brief Ends BeginComboStyled()'s dropdown. Call it only when BeginComboStyled() returned true.
+	/// @brief Ends BeginComboStyled(). Only call it if that returned true.
 	inline void EndCombo()
 	{
 		if (auto i = GetInterface())
 			i->EndCombo();
 	}
 
-	/// @brief Selectable() with a favourite star at its end, as the sidebar's rows have. A long label is cut short with "..." to clear it.
-	/// @param favourite Toggled by a click on the star, or the gamepad's Y on the hovered or focused row. The star shows on favourites, and
-	/// on the row while it's hovered, focused or selected.
-	/// @return Whether the row was clicked. A click on the star doesn't count.
+	/// @brief Selectable() with a favourite star at its end, like the sidebar's. Long labels are cut off with "..." to fit.
+	/// @param favourite Toggled by clicking the star, or Y on a gamepad. Always shows on favourites, otherwise only on the active row.
+	/// @return true if the row was clicked, but not its star.
 	inline bool FavouriteSelectable(const char* label, bool selected, bool* favourite, int flags = 0, const ImVec2& size = ImVec2(0, 0))
 	{
 		return GetInterface() ? GetInterface()->FavouriteSelectable(label, selected, favourite, flags, size) : false;
 	}
 
-	/// @brief Turns gamepad navigation off while your window handles the pad itself, so its buttons can't move focus to other windows. They
-	/// still read as keys, e.g. IsKeyPressed(ImGuiKey_GamepadR1).
-	/// @note Stays off while any plugin asks for it. Let go when your window closes.
+	/// @brief Turns gamepad navigation off, so your window can use the buttons itself, e.g. IsKeyPressed(ImGuiKey_GamepadR1).
+	/// @note Stays off while any plugin asks. Let go when your window closes.
 	inline void SetGamepadNavBlocked(bool blocked)
 	{
 		if (auto i = GetInterface())
@@ -3675,8 +3668,8 @@ namespace FUCK
 			i->NavHandoff(left, right);
 	}
 
-	/// @brief A picture card: the picture, its name cut to fit, an optional favourite star and the selected edge, as one item.
-	/// @note Tooltips are yours, e.g. the full name when nameCut is set.
+	/// @brief A picture card, with a name, an optional favourite star, and a border when selected.
+	/// @note Add your own tooltips, e.g. the full name when nameCut is set.
 	inline CardResult Card(const CardDesc& desc)
 	{
 		CardResult r;
@@ -3685,23 +3678,23 @@ namespace FUCK
 		return r;
 	}
 
-	/// @brief The height of a card as Card() draws it, the picture with or without its name.
+	/// @brief The height of a card, with or without its name.
 	inline float GetCardHeight(float side, float aspect = 1.0f, bool withName = true)
 	{
 		auto i = GetInterface();
 		return i ? i->GetCardHeight(side, aspect, withName) : side * aspect;
 	}
 
-	/// @brief Lays cards out in rows that fill the width, each at least minSide wide, skipping rows out of view.
-	/// @param drawOne Called as drawOne(index, side) for each card in view. Draw one Card() that wide.
-	/// @note Call it inside a scrolling child, as only rows outside the window are skipped.
+	/// @brief Lays out cards in rows that fill the width, each at least minSide wide.
+	/// @param drawOne Called as drawOne(index, side) for each visible card. Draw one Card() that wide.
+	/// @note Call it inside a scrolling child, as rows outside the window are skipped.
 	template <class F>
 	inline void CardGrid(std::size_t count, float minSide, float aspect, bool withNames, F&& drawOne)
 	{
 		if (count == 0 || minSide <= 0.0f)
 			return;
 
-		// Measured to the window's edge less a scrollbar's room, so the columns don't change as the scrollbar comes and goes
+		// Leave room for a scrollbar, so the columns don't change when it appears
 		const float  avail    = GetContentRegionAvail().x;
 		const ImVec2 winPos   = GetWindowPos();
 		const ImVec2 winSize  = GetWindowSize();
@@ -3716,7 +3709,7 @@ namespace FUCK
 
 		const float rowH = GetCardHeight(side, aspect, withNames);
 
-		// A row's margin each side, so a slow scroll meets cards that started loading a moment before they came into view
+		// Draw an extra row each side, so cards can start loading before they're scrolled into view
 		const float margin = rowH + GetStyleVarVec(ImGuiStyleVar_ItemSpacing).y;
 		const float top    = winPos.y - margin;
 		const float bottom = winPos.y + winSize.y + margin;
@@ -3736,19 +3729,18 @@ namespace FUCK
 		}
 	}
 
-	/// @brief Saves part of the next frame to a .png, as the game drew it under FUCK's UI, e.g. a portrait for a gallery.
-	/// @note Game menus drawn that frame are included, so hide yours first.
-	/// @return false if the request was refused, e.g. no path.
+	/// @brief Saves part of the next frame as a .png, without FUCK's UI, e.g. for a portrait.
+	/// @note Includes the game's menus, so hide yours first.
+	/// @return false if it was refused, e.g. there's no path.
 	inline bool CaptureFrame(const CaptureRequest& request)
 	{
 		auto i = GetInterface();
 		return i ? i->CaptureFrame(&request) : false;
 	}
 
-	/// @brief A filter field with an optional hint and a clear button. Set its width with SetNextItemWidth().
-	/// @note Ctrl+F focuses the visible filter in the active panel or popup when no other item is active.
-	/// @param hint Placeholder text shown inside the field while the query is empty. Pass translated text for a custom placeholder,
-	/// nullptr for the framework's translated "Filter..." placeholder, or "" to leave the empty field blank.
+	/// @brief A filter field with a hint and a clear button. Set its width with SetNextItemWidth().
+	/// @note Ctrl+F focuses the filter in the active panel or popup, if nothing else is active.
+	/// @param hint Placeholder text. Pass translated text for your own, nullptr for the translated "Filter...", or "" for none.
 	/// @return Same as InputText for the given flags. Clearing the field also returns true.
 	inline bool FilterBox(const char* label, const char* hint, char* buf, size_t bufSize, int flags = 0)
 	{
@@ -3756,7 +3748,7 @@ namespace FUCK
 		return i ? i->FilterBox(label, hint, buf, bufSize, flags) : false;
 	}
 
-	/// @overload Uses the framework's translated "Filter..." placeholder and the same Ctrl+F shortcut. str is updated on every edit.
+	/// @overload For std::string, with the translated "Filter..." placeholder. str is updated on every edit.
 	inline bool FilterBox(const char* label, std::string* str, int flags = 0)
 	{
 		if (!str)
@@ -3775,24 +3767,24 @@ namespace FUCK
 	// Version 10
 	// --------------------------------------------------
 
-	/// @brief Favourites FUCK keeps for your plugin, in named lists, for rows or cards you draw yourself with FavouriteSelectable() or
-	/// Card(). Saved with your filtered combos' favourites, in Data\FUCKs\<plugin>\favourites.json, each combo's under its label.
-	/// @param list Your list's name, e.g. "Presets". Not one of your combos' labels, unless it's meant to share that combo's favourites.
-	/// @param name Matched exactly, so lowercase it yourself if case shouldn't matter.
+	/// @brief Favourites FUCK keeps for your plugin in named lists, for use with FavouriteSelectable() or Card().
+	/// Saved with your filtered combos' favourites, in Data\FUCKs\<plugin>\favourites.json.
+	/// @param list Your list's name, e.g. "Presets". Using one of your combos' labels shares its favourites.
+	/// @param name Case-sensitive, so lowercase it yourself if that shouldn't matter.
 	inline bool IsFavourite(const char* list, const char* name)
 	{
 		auto i = GetInterface();
 		return i && list && name ? i->IsFavourite(g_pluginName, list, name) : false;
 	}
 
-	/// @brief Adds a name to one of your favourites lists, or takes it off, saved at once.
+	/// @brief Adds or removes a favourite. Saved right away.
 	inline void SetFavourite(const char* list, const char* name, bool favourite)
 	{
 		if (auto i = GetInterface(); i && list && name)
 			i->SetFavourite(g_pluginName, list, name, favourite);
 	}
 
-	/// @brief Every name in one of your favourites lists, in no particular order.
+	/// @brief Calls fn for every name in one of your lists, in no particular order.
 	/// @param fn Called as fn(const char* name). Don't change the list from it.
 	template <class F>
 	void ForEachFavourite(const char* list, F&& fn)
@@ -3807,35 +3799,35 @@ namespace FUCK
 	// Version 11
 	// --------------------------------------------------
 
-	/// @brief SetItemDisplayHidden() by menu, e.g. to hide the cards only in the magic menu.
-	/// @note Replaces what this plugin last asked for with this or SetItemPreviewHidden(), so pass every menu to hide each time.
+	/// @brief SetItemDisplayHidden() per menu, e.g. to only hide the cards in the magic menu.
+	/// @note Replaces what this plugin last asked for, so pass every menu each time.
 	inline void SetItemDisplayHidden(ItemMenus preview, ItemMenus card)
 	{
 		if (auto i = GetInterface())
 			i->SetItemDisplayHiddenIn(FUCK::g_pluginName, static_cast<int>(preview), static_cast<int>(card));
 	}
 
-	/// @brief TreeNode() that keeps room at the right end of its row for your own item, e.g. a SmallButton() to reset what's under it.
-	/// Call SameLine() and draw the item straight after, before anything under the node.
-	/// @param trailingWidth Your item's width, e.g. GetItemRectSize().x from the frame before. Item spacing is added before it.
+	/// @brief TreeNode() with room at the end of its row for your own item, e.g. a SmallButton() to reset what's inside.
+	/// Call SameLine() and draw the item right after, before anything in the node.
+	/// @param trailingWidth Your item's width, e.g. GetItemRectSize().x from the last frame. Item spacing is added for you.
 	inline bool TreeNodeWithTrailing(const char* label, float trailingWidth, int flags = 0)
 	{
 		auto i = GetInterface();
 		return i ? i->TreeNodeWithTrailing(label, trailingWidth, flags) : false;
 	}
 
-	/// @brief Button() as tall as a tree node's row, to sit on one, e.g. after TreeNodeWithTrailing(). An icon alone makes it square.
+	/// @brief Button() as tall as a tree node's row, e.g. for TreeNodeWithTrailing(). Just an icon makes it square.
 	inline bool SmallButton(const char* label)
 	{
 		auto i = GetInterface();
 		return i ? i->SmallButton(label) : false;
 	}
 
-	/// @brief Rows of checkboxes indented under a header naming their columns, e.g. a setting for each of several menus. The last column
-	/// lines up with Checkbox()'s boxes above and below, the rest stepping left of it, and each row's label is drawn as Checkbox()'s is.
-	/// @param title The header's text over the rows' labels, or nullptr.
+	/// @brief Rows of checkboxes under named columns, e.g. a setting for each of several menus. The last column lines up with regular
+	/// Checkbox()es, and the rest go to its left.
+	/// @param title The text above the row labels, or nullptr.
 	/// @param values rows.size() by columns.size(), row by row.
-	/// @param tooltips One for each column, shown over its boxes, or nullptr.
+	/// @param tooltips One per column, or nullptr.
 	/// @return true if any box was toggled.
 	inline bool CheckboxGrid(const char* id, const char* title, std::span<const char* const> columns, std::span<const char* const> rows, bool* values,
 		const char* const* tooltips = nullptr)
@@ -3848,10 +3840,10 @@ namespace FUCK
 	// Version 12
 	// --------------------------------------------------
 
-	/// @brief Opens the menu on one tool, e.g. from a button in your own menu. If the menu's already open, it changes to the tool.
-	/// @param pluginName The tool's PluginName(), so another plugin's tool can be opened too.
-	/// @param toolName The tool's Name(), not what the user has renamed it to.
-	/// @return false, leaving the menu as it was, if there's no such tool or its ShowInSidebar() is false. One the user has hidden still opens.
+	/// @brief Opens the menu on a tool, e.g. from a button in your own menu. If it's already open, it switches to the tool.
+	/// @param pluginName The tool's PluginName(). Can be another plugin's.
+	/// @param toolName The tool's Name(), not what the user renamed it to.
+	/// @return false if there's no such tool, or its ShowInSidebar() is false. Tools the user has hidden still open.
 	inline bool OpenTool(const char* pluginName, const char* toolName)
 	{
 		auto i = GetInterface();

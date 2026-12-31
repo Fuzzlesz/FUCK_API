@@ -300,7 +300,7 @@ namespace FUCK
 			return removed;
 		}
 
-		// Bars sized to whole pixels with the swatch's parity so the "+" sits dead centre, outlined to read on any colour
+		// Whole-pixel bars, so the "+" is exactly centred. Outlined to stand out on any colour
 		static void DrawPlusIcon(const ImVec2& min, float size, float alpha)
 		{
 			const int s = static_cast<int>(size);
