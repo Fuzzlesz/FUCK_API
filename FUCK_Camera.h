@@ -81,7 +81,7 @@ namespace FUCK
 	enum class CameraSessionFlags : int
 	{
 		// clang-format off
-		// Next bit: 24
+		// Next bit: 25
 		kNone             = 0,
 
 		// The session and the game
@@ -90,6 +90,7 @@ namespace FUCK
 		kFreezeTime       = 1 << 2,  // Soft pause, so the world holds still for the session
 		kResumable        = 1 << 8,  // A newer session pauses this one instead of ending it, and it resumes when that one ends
 		kRunEffects       = 1 << 23, // Play the subject's visual effects while a menu pauses or freezes the world
+		kRunAnimation     = 1 << 24, // Offset bases: animate the subject, their horse, and anyone framed with them while a menu pauses or freezes the world. Does nothing if you already animate the subject yourself, and frozen actors stay still (SetActorFrozen)
 		kRunPhysics       = 1 << 10, // Keep FSMP and CBPC physics moving while the game is paused, e.g. by a menu
 		kHideObstructions = 1 << 17, // Hide anything between the camera and the subject, and bring it back after. Never hides the subject, their horse, anyone framed with them, or anyone they're holding
 		kHoldHeadStill    = 1 << 19, // Stop the subject's head from tracking anything, e.g. the camera. Restored when the session pauses or ends, and follows SetCameraSubject()
@@ -110,7 +111,7 @@ namespace FUCK
 		kRememberCamera   = 1 << 7,  // Offset bases: save the camera for the context when the session ends, and open there next time. Doesn't save the subject's facing without kRememberFacing
 		kRememberFacing   = 1 << 14, // With kRememberCamera: saves the subject's facing too, relative to the camera. Wins over kFaceCamera
 		kStartFromView    = 1 << 21, // Start from the view last on screen, e.g. another session's or a conversation camera, then ease to the starting FOV and framing. Wins over kRememberCamera. A client starting over from its own view cuts instead
-		kContinueView     = 1 << 22, // Offset bases, over a kResumable session with the same subject and base: take over its camera seamlessly, with its framing, part, FOV, kFrameUpperBody, kFollowPose, kNoTurning, kHoldHeadStill, and kHideObstructions, and the subject's facing. When this ends, that session eases back to its own starting view and facing. Wins over kStartFromView, kRememberCamera, startFramed, and kFaceCamera. Does nothing if there's no such session
+		kContinueView     = 1 << 22, // Offset bases, over a kResumable session with the same subject and base: take over its camera seamlessly, with its framing, part, FOV, kFrameUpperBody, kFollowPose, kNoTurning, kHoldHeadStill, kHideObstructions, and kRunAnimation, and the subject's facing. When this ends, that session eases back to its own starting view and facing. Wins over kStartFromView, kRememberCamera, startFramed, and kFaceCamera. Does nothing if there's no such session
 
 		// Body framing
 		kFollowPose       = 1 << 11, // Offset bases: reframe the body when its height changes, e.g. sitting or standing up from a kneel
